@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Virtual environment
+.venv/
+
+# Large or generated experiment output (keep summaries, not raw dumps)
+results/raw/
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local solution files written by `src.main run --out ...`
+solution*.json
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Office lock files (created while a deck is open in PowerPoint)
+~$*

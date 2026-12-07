@@ -1,0 +1,4 @@
+[submodule "external/SpOC3"]
+	path = external/SpOC3
+	url = https://github.com/esa/SpOC3.git
+	ignore = untracked

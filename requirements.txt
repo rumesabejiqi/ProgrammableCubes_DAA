@@ -1,0 +1,15 @@
+# Tested with Python 3.12.10 on Windows 11. The versions in comments are the ones used for all results.
+
+# Required by ESA's official evaluator (external/SpOC3)
+numpy>=2.0        # 2.5.5
+numba>=0.60       # 0.68.1
+matplotlib>=3.8   # 3.11.2 (also used for the figures and the GIF animation, via Pillow)
+
+# Our project
+scipy>=1.13       # 1.18.1 (Hungarian assignment, statistics)
+pytest>=8         # 9.2.0, tests
+
+# Optional: run ESA's tutorial notebooks
+jupyter
+seaborn
+tqdm
