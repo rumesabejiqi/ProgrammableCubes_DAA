@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+  :root { --ink:#191919; --ink2:#5f5f5f; --line:#dcdcdc; --bg:#ffffff; --panel:#f6f6f6; --accent:#00a37f; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:14px 20px 6px; }
+  h1 { font-size:18px; margin:0 0 2px; font-weight:600; }
+  .sub { color:var(--ink2); font-size:13px; }
+  main { display:grid; grid-template-columns: minmax(0,1fr) 300px; gap:14px; padding:8px 20px 20px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .stage { position:relative; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:#fbfbfb; }
+  #view { display:block; width:100%; height:68vh; min-height:380px; cursor:grab; touch-action:none; }
+  #view:active { cursor:grabbing; }
+  .hint { position:absolute; left:10px; bottom:8px; font-size:12px; color:var(--ink2); background:rgba(255,255,255,.8); padding:2px 6px; border-radius:4px; }
+  .controls { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:10px; }
+  button, select { font:inherit; padding:5px 10px; border:1px solid var(--line); background:#fff; border-radius:6px; cursor:pointer; color:var(--ink); }
+  button:hover, select:hover { border-color:#b5b5b5; }
+  button.primary { background:var(--ink); color:#fff; border-color:var(--ink); min-width:74px; }
+  #slider { flex:1 1 260px; accent-color:var(--ink); }
+  #spark { display:block; width:100%; height:64px; margin-top:8px; }
+  aside { background:var(--panel); border-radius:8px; padding:14px 16px; align-self:start; }
+  .stat { margin-bottom:10px; }
+  .stat .k { font-size:12px; color:var(--ink2); }
+  .stat .v { font-size:22px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .stat .v small { font-size:13px; font-weight:400; color:var(--ink2); }
+  .move { font-size:13px; min-height:38px; }
+  .opts label { display:flex; align-items:center; gap:8px; margin:6px 0; }
+  .legend { margin-top:12px; border-top:1px solid var(--line); padding-top:10px; }
+  .legend h2 { font-size:12px; color:var(--ink2); font-weight:600; margin:0 0 6px; text-transform:uppercase; letter-spacing:.04em; }
+  .row { display:flex; align-items:center; gap:8px; font-size:13px; margin:3px 0; }
+  .sw { width:14px; height:14px; border:1px solid #333; border-radius:2px; flex:none; }
+  footer { color:var(--ink2); font-size:12px; padding:0 20px 18px; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title"></h1>
+  <div class="sub" id="subtitle"></div>
+</header>
+<main>
+  <section>
+    <div class="stage">
+      <canvas id="view" aria-label="3D view of the cube ensemble"></canvas>
+      <div class="hint">drag to rotate · scroll to zoom · space = play/pause · ← → = one command</div>
+    </div>
+    <div class="controls">
+      <button id="bStart" title="Back to the start (Home)" aria-label="back to start">⏮</button>
+      <button id="bBack" title="One command back (←)" aria-label="one command back">◀</button>
+      <button id="bPlay" class="primary" aria-label="play or pause">▶ Play</button>
+      <button id="bFwd" title="One command forward (→)" aria-label="one command forward">▶|</button>
+      <button id="bEnd" title="Jump to the end (End)" aria-label="jump to end">⏭</button>
+      <input id="slider" type="range" min="0" value="0" aria-label="command number">
+      <select id="speed" aria-label="playback speed">
+        <option value="5">5 commands/s</option>
+        <option value="20">20 commands/s</option>
+        <option value="60">60 commands/s</option>
+        <option value="200">200 commands/s</option>
+      </select>
+    </div>
+    <canvas id="spark" aria-label="correct cubes over the command sequence"></canvas>
+  </section>
+  <aside>
+    <div class="stat"><div class="k">Command</div><div class="v" id="sStep"></div></div>
+    <div class="stat"><div class="k">Correctly placed cubes C</div><div class="v" id="sC"></div></div>
+    <div class="stat"><div class="k">Official fitness f if the sequence ended here (lower is better)</div><div class="v" id="sF"></div></div>
+    <div class="stat"><div class="k">Last command</div><div class="move" id="sMove"></div></div>
+    <div class="opts">
+      <label>Colour by
+        <select id="mode"><option value="type">cube type (ESA colours)</option><option value="status">status vs target</option></select>
+      </label>
+      <label><input type="checkbox" id="ghost" checked> show empty target cells</label>
+    </div>
+    <div class="legend" id="legend"></div>
+  </aside>
+</main>
+<footer id="foot"></footer>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+(() => {
+  "use strict";
+  const D = JSON.parse(document.getElementById("data").textContent);
+  const N = D.n, L = D.correct.length - 1;
+  const STATUS = { correct: "#2e9e5b", wrong: "#d64545", outside: "#555555", empty: "#f0a020" };
+  const AXIS = ["z", "z", "x", "x", "y", "y"];
+
+  // ---------- state: positions after `step` commands ----------
+  const key = (x, y, z) => x + "," + y + "," + z;
+  let pos = [], occ = new Map(), step = 0;
+  function reset() {
+    pos = D.initial.map(p => p.slice());
+    occ = new Map();
+    pos.forEach((p, i) => occ.set(key(p[0], p[1], p[2]), i));
+    step = 0;
+  }
+  function goTo(target) {
+    target = Math.max(0, Math.min(L, target | 0));
+    if (target < step) reset();
+    for (; step < target; step++) {
+      const m = D.moves[step], c = m[0], p = pos[c];
+      occ.delete(key(p[0], p[1], p[2]));
+      pos[c] = [m[2], m[3], m[4]];
+      occ.set(key(m[2], m[3], m[4]), c);
+    }
+  }
+  const targetType = new Map(D.target.map(t => [key(t[0], t[1], t[2]), t[3]]));
+
+  // ---------- camera ----------
+  const cv = document.getElementById("view"), ctx = cv.getContext("2d");
+  const all = D.initial.concat(D.target.map(t => t.slice(0, 3)), D.moves.map(m => [m[2], m[3], m[4]]));
+  const lo = [0, 1, 2].map(i => Math.min(...all.map(p => p[i]))), hi = [0, 1, 2].map(i => Math.max(...all.map(p => p[i])));
+  const tlo = [0, 1, 2].map(i => Math.min(...D.target.map(p => p[i]))), thi = [0, 1, 2].map(i => Math.max(...D.target.map(p => p[i])));
+  const center = [0, 1, 2].map(i => (tlo[i] + thi[i]) / 2);
+  const diag = Math.hypot(hi[0] - lo[0] + 1, hi[1] - lo[1] + 1, hi[2] - lo[2] + 1);
+  let yaw = -0.9, pitch = 0.55, zoom = 1.0;
+
+  const FACES = [ // normal, 4 corner offsets
+    [[1, 0, 0], [[.5, -.5, -.5], [.5, .5, -.5], [.5, .5, .5], [.5, -.5, .5]]],
+    [[-1, 0, 0], [[-.5, -.5, -.5], [-.5, -.5, .5], [-.5, .5, .5], [-.5, .5, -.5]]],
+    [[0, 1, 0], [[-.5, .5, -.5], [-.5, .5, .5], [.5, .5, .5], [.5, .5, -.5]]],
+    [[0, -1, 0], [[-.5, -.5, -.5], [.5, -.5, -.5], [.5, -.5, .5], [-.5, -.5, .5]]],
+    [[0, 0, 1], [[-.5, -.5, .5], [.5, -.5, .5], [.5, .5, .5], [-.5, .5, .5]]],
+    [[0, 0, -1], [[-.5, -.5, -.5], [-.5, .5, -.5], [.5, .5, -.5], [.5, -.5, -.5]]],
+  ];
+  const LIGHT = (() => { const v = [0.35, -0.55, 0.76], n = Math.hypot(...v); return v.map(x => x / n); })();
+  const rgbCache = new Map();
+  function rgb(hex) {
+    if (!rgbCache.has(hex)) rgbCache.set(hex, [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)));
+    return rgbCache.get(hex);
+  }
+  function shade(hex, n, alpha) {
+    const b = 0.62 + 0.38 * Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
+    const c = rgb(hex).map(v => Math.round(Math.min(255, v * b + (hex === "#000000" ? 40 * b : 0))));
+    return `rgba(${c[0]},${c[1]},${c[2]},${alpha})`;
+  }
+
+  function colourOf(i) {
+    const p = pos[i];
+    if (mode.value === "type") return D.colours[D.types[i]];
+    const t = targetType.get(key(p[0], p[1], p[2]));
+    return t === undefined ? STATUS.outside : (t === D.types[i] ? STATUS.correct : STATUS.wrong);
+  }
+
+  function draw() {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const scale = zoom * Math.min(w, h) / (diag * 0.95);
+    const proj = (x, y, z) => {
+      x -= center[0]; y -= center[1]; z -= center[2];
+      const xr = x * cy - y * sy, yr = x * sy + y * cy;
+      return [w / 2 + scale * xr, h / 2 - scale * (z * cp - yr * sp), yr * cp + z * sp];
+    };
+    const faces = [];
+    const moved = step > 0 ? D.moves[step - 1][0] : -1;
+    const addCell = (c, fill, alpha, stroke, isFilled) => {
+      for (const [n, corners] of FACES) {
+        const nb = key(c[0] + n[0], c[1] + n[1], c[2] + n[2]);
+        if (isFilled(nb)) continue; // hidden face between two neighbours
+        const nf = (n[0] * sy + n[1] * cy) * cp + n[2] * sp; // normal component along the viewing direction
+        if (nf > 0) continue; // faces away from the viewer
+        const pts = corners.map(o => proj(c[0] + o[0], c[1] + o[1], c[2] + o[2]));
+        faces.push({ pts, depth: (pts[0][2] + pts[1][2] + pts[2][2] + pts[3][2]) / 4, fill: shade(fill, n, alpha), stroke });
+      }
+    };
+    const filled = k => occ.has(k);
+    if (ghost.checked) {
+      const empty = D.target.filter(t => !occ.has(key(t[0], t[1], t[2])));
+      const emptySet = new Set(empty.map(t => key(t[0], t[1], t[2])));
+      for (const t of empty) addCell(t, STATUS.empty, 0.22, null, k => occ.has(k) || emptySet.has(k));
+    }
+    for (let i = 0; i < N; i++) addCell(pos[i], colourOf(i), 1, i === moved ? "#e00000" : "rgba(0,0,0,0.55)", filled);
+    faces.sort((a, b) => b.depth - a.depth);
+    for (const f of faces) {
+      ctx.beginPath();
+      ctx.moveTo(f.pts[0][0], f.pts[0][1]);
+      for (let k = 1; k < 4; k++) ctx.lineTo(f.pts[k][0], f.pts[k][1]);
+      ctx.closePath();
+      ctx.fillStyle = f.fill; ctx.fill();
+      if (f.stroke) { ctx.lineWidth = f.stroke === "#e00000" ? 2.2 : 0.6; ctx.strokeStyle = f.stroke; ctx.stroke(); }
+    }
+  }
+
+  // ---------- progress chart (C over the command sequence) ----------
+  const sp = document.getElementById("spark"), sctx = sp.getContext("2d");
+  function drawSpark() {
+    const dpr = window.devicePixelRatio || 1, w = sp.clientWidth, h = sp.clientHeight;
+    sp.width = Math.round(w * dpr); sp.height = Math.round(h * dpr);
+    sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const pad = 4, x = k => pad + (w - 2 * pad) * k / Math.max(1, L), y = c => h - pad - (h - 2 * pad) * c / N;
+    sctx.strokeStyle = "#dcdcdc"; sctx.lineWidth = 1;
+    sctx.beginPath(); sctx.moveTo(pad, y(N)); sctx.lineTo(w - pad, y(N)); sctx.stroke();
+    sctx.fillStyle = "#5f5f5f"; sctx.font = "11px system-ui, sans-serif";
+    sctx.fillText(`all ${N} cubes`, pad + 2, y(N) + 12);
+    sctx.strokeStyle = "#00a37f"; sctx.lineWidth = 2; sctx.beginPath();
+    D.correct.forEach((c, k) => (k ? sctx.lineTo(x(k), y(c)) : sctx.moveTo(x(k), y(c))));
+    sctx.stroke();
+    sctx.strokeStyle = "#191919"; sctx.lineWidth = 1.5;
+    sctx.beginPath(); sctx.moveTo(x(step), pad); sctx.lineTo(x(step), h - pad); sctx.stroke();
+  }
+
+  // ---------- text ----------
+  const fmt = n => n.toLocaleString("en-US");
+  function fitness(k) {
+    const F = 0.9 * D.correct[k] / N + 0.1 * (1 - k / D.lmax);
+    return -(F - D.f0) / (1 - D.f0);
+  }
+  function legend() {
+    const el = document.getElementById("legend");
+    let html = "";
+    if (mode.value === "type") {
+      html += "<h2>Cube types</h2>";
+      D.colours.forEach((c, t) => {
+        const n = D.types.filter(x => x === t).length;
+        html += `<div class="row"><span class="sw" style="background:${c}"></span>type ${t} (${D.colourNames[t]}): ${n} cubes</div>`;
+      });
+    } else {
+      html += "<h2>Status</h2>";
+      [["correct", "on a target cell of its type"], ["wrong", "on a target cell of another type"], ["outside", "not on a target cell"]]
+        .forEach(([k, label]) => { html += `<div class="row"><span class="sw" style="background:${STATUS[k]}"></span>${label}</div>`; });
+    }
+    if (ghost.checked) html += `<div class="row"><span class="sw" style="background:${STATUS.empty};opacity:.45"></span>empty target cell</div>`;
+    html += `<div class="row"><span class="sw" style="background:#fff;border:2px solid #e00000"></span>cube moved by the last command</div>`;
+    el.innerHTML = html;
+  }
+  function update() {
+    document.getElementById("sStep").innerHTML = `${fmt(step)} <small>/ ${fmt(L)}</small>`;
+    document.getElementById("sC").innerHTML = `${fmt(D.correct[step])} <small>/ ${fmt(N)}</small>`;
+    document.getElementById("sF").textContent = fitness(step).toFixed(4);
+    if (step > 0) {
+      const m = D.moves[step - 1];
+      const dir = m[1] % 2 === 0 ? "counter-clockwise" : "clockwise";
+      document.getElementById("sMove").textContent =
+        `cube ${m[0]} (type ${D.types[m[0]]}): command ${m[1]}, pivot ${dir} around the ${AXIS[m[1]]}-axis → (${m[2]}, ${m[3]}, ${m[4]})`;
+    } else {
+      document.getElementById("sMove").textContent = "start configuration";
+    }
+    slider.value = step;
+    draw(); drawSpark();
+  }
+
+  // ---------- controls ----------
+  const slider = document.getElementById("slider"), speed = document.getElementById("speed");
+  const mode = document.getElementById("mode"), ghost = document.getElementById("ghost"), bPlay = document.getElementById("bPlay");
+  slider.max = L;
+  let playing = false, last = 0, acc = 0;
+  function setPlaying(p) {
+    playing = p; bPlay.textContent = p ? "❚❚ Pause" : "▶ Play";
+    if (p) { if (step >= L) { reset(); } last = performance.now(); acc = 0; requestAnimationFrame(tick); }
+    update();
+  }
+  function tick(now) {
+    if (!playing) return;
+    acc += (now - last) / 1000 * Number(speed.value); last = now;
+    const n = Math.floor(acc);
+    if (n > 0) { acc -= n; goTo(step + n); update(); }
+    if (step >= L) { setPlaying(false); return; }
+    requestAnimationFrame(tick);
+  }
+  bPlay.onclick = () => setPlaying(!playing);
+  document.getElementById("bStart").onclick = () => { setPlaying(false); goTo(0); update(); };
+  document.getElementById("bEnd").onclick = () => { setPlaying(false); goTo(L); update(); };
+  document.getElementById("bBack").onclick = () => { setPlaying(false); goTo(step - 1); update(); };
+  document.getElementById("bFwd").onclick = () => { setPlaying(false); goTo(step + 1); update(); };
+  slider.oninput = () => { goTo(Number(slider.value)); update(); };
+  mode.onchange = () => { legend(); update(); };
+  ghost.onchange = () => { legend(); update(); };
+  window.addEventListener("keydown", e => {
+    if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT" && e.target.type !== "range") return;
+    if (e.code === "Space") { e.preventDefault(); setPlaying(!playing); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); setPlaying(false); goTo(step + 1); update(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); setPlaying(false); goTo(step - 1); update(); }
+    else if (e.key === "Home") { setPlaying(false); goTo(0); update(); }
+    else if (e.key === "End") { setPlaying(false); goTo(L); update(); }
+  });
+  let drag = null;
+  cv.addEventListener("pointerdown", e => { drag = [e.clientX, e.clientY, yaw, pitch]; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener("pointermove", e => {
+    if (!drag) return;
+    yaw = drag[2] + (e.clientX - drag[0]) * 0.008;
+    pitch = Math.max(-1.5, Math.min(1.5, drag[3] + (e.clientY - drag[1]) * 0.008));
+    draw();
+  });
+  cv.addEventListener("pointerup", () => { drag = null; });
+  cv.addEventListener("wheel", e => { e.preventDefault(); zoom = Math.max(0.3, Math.min(6, zoom * Math.exp(-e.deltaY * 0.0012))); draw(); }, { passive: false });
+  window.addEventListener("resize", update);
+
+  // ---------- start ----------
+  document.getElementById("title").textContent = `${D.name}: MAPLE assembly, command by command`;
+  document.getElementById("subtitle").textContent =
+    `${fmt(N)} cubes, ${fmt(L)} commands, ${fmt(D.correct[L])} of ${fmt(N)} correct at the end, ` +
+    `official fitness ${D.fitness.toFixed(4)} (re-computed by ESA's evaluator when this page was generated)`;
+  document.getElementById("foot").textContent = D.footer;
+  reset(); legend(); update();
+  window.__viewer = { goTo: k => { goTo(k); update(); }, fitness, get step() { return step; }, L, N };
+})();
+</script>
+</body>
+</html>

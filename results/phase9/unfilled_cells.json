@@ -1,0 +1,32 @@
+{
+ "ISS": {
+  "runs": 30,
+  "interior_share_of_all_target_cells": 0.06756756756756757,
+  "mean_empty_target_cells": 4.1,
+  "runs_with_empty_cells": 29,
+  "interior_share_of_empty_cells_mean": 0.3129310344827586,
+  "interior_share_of_empty_cells_min": 0.0,
+  "interior_share_of_empty_cells_max": 1.0,
+  "enrichment": 4.631379310344827
+ },
+ "JWST": {
+  "runs": 10,
+  "interior_share_of_all_target_cells": 0.2954898911353033,
+  "mean_empty_target_cells": 96.2,
+  "runs_with_empty_cells": 10,
+  "interior_share_of_empty_cells_mean": 0.7971103411275258,
+  "interior_share_of_empty_cells_min": 0.7391304347826086,
+  "interior_share_of_empty_cells_max": 0.8333333333333334,
+  "enrichment": 2.6975892070789422
+ },
+ "Enterprise": {
+  "runs": 3,
+  "interior_share_of_all_target_cells": 0.06589673913043478,
+  "mean_empty_target_cells": 120.33333333333333,
+  "runs_with_empty_cells": 3,
+  "interior_share_of_empty_cells_mean": 0.3160089623602311,
+  "interior_share_of_empty_cells_min": 0.29411764705882354,
+  "interior_share_of_empty_cells_max": 0.3474576271186441,
+  "enrichment": 4.795517449425363
+ }
+}
