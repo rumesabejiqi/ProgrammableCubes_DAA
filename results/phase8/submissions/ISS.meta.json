@@ -1,0 +1,9 @@
+{
+ "problem": "ISS",
+ "experiment": "sensitivity",
+ "config": "slack0",
+ "seed": 16,
+ "official_fitness": -0.9885584950029396,
+ "correct": 148,
+ "commands": 526
+}

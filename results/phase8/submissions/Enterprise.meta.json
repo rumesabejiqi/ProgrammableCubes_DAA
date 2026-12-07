@@ -1,0 +1,9 @@
+{
+ "problem": "Enterprise",
+ "experiment": "timing",
+ "config": "maple",
+ "seed": 0,
+ "official_fitness": -0.8846222222222224,
+ "correct": 1350,
+ "commands": 5545
+}

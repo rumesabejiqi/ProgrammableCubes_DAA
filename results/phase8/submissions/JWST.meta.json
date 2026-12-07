@@ -1,0 +1,9 @@
+{
+ "problem": "JWST",
+ "experiment": "ablation",
+ "config": "no_anti_seal",
+ "seed": 9,
+ "official_fitness": -0.7890690000000001,
+ "correct": 543,
+ "commands": 2295
+}
