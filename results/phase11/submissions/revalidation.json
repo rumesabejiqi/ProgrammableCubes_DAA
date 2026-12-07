@@ -1,0 +1,35 @@
+[
+ {
+  "problem": "Enterprise",
+  "length_ok": true,
+  "bounds_ok": true,
+  "end_marker_ok": true,
+  "commands": 5828,
+  "official_fitness": -0.9062218153364632,
+  "stored_fitness": -0.9062218153364632,
+  "fitness_matches": true,
+  "ok": true
+ },
+ {
+  "problem": "ISS",
+  "length_ok": true,
+  "bounds_ok": true,
+  "end_marker_ok": true,
+  "commands": 553,
+  "official_fitness": -0.9879711934156379,
+  "stored_fitness": -0.9879711934156379,
+  "fitness_matches": true,
+  "ok": true
+ },
+ {
+  "problem": "JWST",
+  "length_ok": true,
+  "bounds_ok": true,
+  "end_marker_ok": true,
+  "commands": 2707,
+  "official_fitness": -0.8951066592592594,
+  "stored_fitness": -0.8951066592592594,
+  "fitness_matches": true,
+  "ok": true
+ }
+]

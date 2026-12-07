@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ISS – MAPLE assembly replay</title>
+<style>
+  :root { --ink:#191919; --ink2:#5f5f5f; --line:#dcdcdc; --bg:#ffffff; --panel:#f6f6f6; --accent:#00a37f; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:14px 20px 6px; }
+  h1 { font-size:18px; margin:0 0 2px; font-weight:600; }
+  .sub { color:var(--ink2); font-size:13px; }
+  main { display:grid; grid-template-columns: minmax(0,1fr) 300px; gap:14px; padding:8px 20px 20px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .stage { position:relative; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:#fbfbfb; }
+  #view { display:block; width:100%; height:68vh; min-height:380px; cursor:grab; touch-action:none; }
+  #view:active { cursor:grabbing; }
+  .hint { position:absolute; left:10px; bottom:8px; font-size:12px; color:var(--ink2); background:rgba(255,255,255,.8); padding:2px 6px; border-radius:4px; }
+  .controls { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:10px; }
+  button, select { font:inherit; padding:5px 10px; border:1px solid var(--line); background:#fff; border-radius:6px; cursor:pointer; color:var(--ink); }
+  button:hover, select:hover { border-color:#b5b5b5; }
+  button.primary { background:var(--ink); color:#fff; border-color:var(--ink); min-width:74px; }
+  #slider { flex:1 1 260px; accent-color:var(--ink); }
+  #spark { display:block; width:100%; height:64px; margin-top:8px; }
+  aside { background:var(--panel); border-radius:8px; padding:14px 16px; align-self:start; }
+  .stat { margin-bottom:10px; }
+  .stat .k { font-size:12px; color:var(--ink2); }
+  .stat .v { font-size:22px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .stat .v small { font-size:13px; font-weight:400; color:var(--ink2); }
+  .move { font-size:13px; min-height:38px; }
+  .opts label { display:flex; align-items:center; gap:8px; margin:6px 0; }
+  .legend { margin-top:12px; border-top:1px solid var(--line); padding-top:10px; }
+  .legend h2 { font-size:12px; color:var(--ink2); font-weight:600; margin:0 0 6px; text-transform:uppercase; letter-spacing:.04em; }
+  .row { display:flex; align-items:center; gap:8px; font-size:13px; margin:3px 0; }
+  .sw { width:14px; height:14px; border:1px solid #333; border-radius:2px; flex:none; }
+  footer { color:var(--ink2); font-size:12px; padding:0 20px 18px; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title"></h1>
+  <div class="sub" id="subtitle"></div>
+</header>
+<main>
+  <section>
+    <div class="stage">
+      <canvas id="view" aria-label="3D view of the cube ensemble"></canvas>
+      <div class="hint">drag to rotate · scroll to zoom · space = play/pause · ← → = one command</div>
+    </div>
+    <div class="controls">
+      <button id="bStart" title="Back to the start (Home)" aria-label="back to start">⏮</button>
+      <button id="bBack" title="One command back (←)" aria-label="one command back">◀</button>
+      <button id="bPlay" class="primary" aria-label="play or pause">▶ Play</button>
+      <button id="bFwd" title="One command forward (→)" aria-label="one command forward">▶|</button>
+      <button id="bEnd" title="Jump to the end (End)" aria-label="jump to end">⏭</button>
+      <input id="slider" type="range" min="0" value="0" aria-label="command number">
+      <select id="speed" aria-label="playback speed">
+        <option value="5">5 commands/s</option>
+        <option value="20">20 commands/s</option>
+        <option value="60">60 commands/s</option>
+        <option value="200">200 commands/s</option>
+      </select>
+    </div>
+    <canvas id="spark" aria-label="correct cubes over the command sequence"></canvas>
+  </section>
+  <aside>
+    <div class="stat"><div class="k">Command</div><div class="v" id="sStep"></div></div>
+    <div class="stat"><div class="k">Correctly placed cubes C</div><div class="v" id="sC"></div></div>
+    <div class="stat"><div class="k">Official fitness f if the sequence ended here (lower is better)</div><div class="v" id="sF"></div></div>
+    <div class="stat"><div class="k">Last command</div><div class="move" id="sMove"></div></div>
+    <div class="opts">
+      <label>Colour by
+        <select id="mode"><option value="type">cube type (ESA colours)</option><option value="status">status vs target</option></select>
+      </label>
+      <label><input type="checkbox" id="ghost" checked> show empty target cells</label>
+    </div>
+    <div class="legend" id="legend"></div>
+  </aside>
+</main>
+<footer id="foot"></footer>
+<script type="application/json" id="data">{"name":"ISS","n":148,"lmax":6000,"f0":0.2337837837837838,"types":[0,2,2,2,0,1,2,1,2,2,0,1,2,0,2,0,2,2,2,1,0,1,0,2,2,1,0,0,2,0,0,1,0,2,2,1,1,1,0,2,2,0,2,0,0,2,2,2,0,2,1,2,2,0,0,2,2,1,0,0,2,1,2,1,0,2,2,0,0,0,0,0,0,0,1,2,0,0,0,2,0,2,0,0,0,2,2,1,0,0,0,2,0,0,0,2,2,2,2,2,0,0,0,2,0,0,2,2,2,1,0,0,0,0,1,0,2,0,2,2,0,0,1,2,2,0,0,0,1,0,2,1,1,2,2,0,0,0,2,2,2,0,0,0,2,0,2,2],"colours":["#191970","#ff8c00","#fffafa"],"colourNames":["midnightblue","darkorange","snow"],"initial":[[-1,3,0],[7,2,5],[9,5,5],[1,4,6],[4,5,5],[12,3,2],[4,6,5],[3,4,5],[0,6,4],[8,5,5],[7,-2,-1],[7,-1,-2],[9,7,7],[8,3,-1],[2,3,5],[12,6,2],[4,3,2],[0,8,2],[5,1,5],[9,7,6],[7,3,-1],[9,5,3],[0,2,1],[3,3,1],[8,1,-2],[11,3,4],[-1,0,1],[5,5,6],[12,6,1],[6,5,5],[8,7,5],[8,3,2],[0,1,1],[8,3,1],[10,7,7],[9,4,4],[5,5,7],[7,5,6],[7,4,3],[11,7,1],[1,3,-1],[0,4,5],[3,7,5],[5,1,4],[11,6,2],[0,6,2],[8,2,-2],[6,1,4],[-1,4,4],[11,4,4],[12,3,1],[0,2,2],[11,7,7],[10,6,6],[10,6,3],[1,6,5],[9,4,5],[2,7,5],[2,5,5],[3,3,2],[6,6,6],[2,6,5],[6,2,4],[3,3,0],[2,4,5],[1,1,2],[0,1,2],[7,4,5],[10,5,6],[12,7,1],[0,7,2],[7,4,1],[0,6,3],[8,-1,-2],[12,5,0],[10,4,3],[0,5,3],[6,3,5],[1,3,5],[10,3,2],[10,5,3],[4,5,3],[3,5,3],[1,2,5],[0,3,2],[2,6,4],[5,0,4],[-1,4,5],[10,4,2],[3,4,3],[3,7,4],[12,6,0],[10,5,5],[5,5,3],[7,2,3],[10,6,8],[2,4,6],[0,6,5],[10,7,8],[6,2,3],[-1,1,1],[9,4,2],[10,6,2],[8,3,0],[6,1,3],[11,8,1],[12,4,0],[4,5,2],[6,7,6],[1,3,1],[11,5,3],[3,4,2],[11,3,2],[5,5,5],[3,5,5],[1,3,0],[6,6,7],[0,3,0],[2,3,1],[12,4,2],[8,3,3],[12,3,0],[3,5,6],[1,4,5],[4,4,2],[2,4,4],[7,-2,-2],[3,2,1],[3,5,4],[10,4,4],[7,5,1],[8,7,6],[8,2,-1],[7,4,4],[7,2,-1],[11,7,6],[7,6,6],[1,3,2],[7,3,3],[11,7,5],[4,5,4],[3,6,6],[7,3,1],[7,3,5],[7,5,5],[8,0,-2],[10,7,2],[11,6,6]],"target":[[0,2,0,0],[1,2,0,0],[2,2,0,0],[3,2,0,0],[8,2,0,0],[9,2,0,0],[10,2,0,0],[11,2,0,0],[0,2,1,0],[1,2,1,0],[2,2,1,0],[3,2,1,0],[8,2,1,0],[9,2,1,0],[10,2,1,0],[11,2,1,0],[0,3,1,1],[1,3,1,1],[2,3,1,1],[3,3,1,1],[8,3,1,1],[9,3,1,1],[10,3,1,1],[11,3,1,1],[0,3,2,0],[1,3,2,0],[2,3,2,0],[3,3,2,0],[8,3,2,0],[9,3,2,0],[10,3,2,0],[11,3,2,0],[0,4,2,0],[1,4,2,0],[2,4,2,0],[3,4,2,0],[5,4,2,2],[6,4,2,2],[8,4,2,0],[9,4,2,0],[10,4,2,0],[11,4,2,0],[5,5,2,2],[6,5,2,2],[5,2,3,2],[6,2,3,2],[7,2,3,2],[0,3,3,0],[1,3,3,0],[2,3,3,0],[3,3,3,0],[4,3,3,2],[5,3,3,2],[6,3,3,2],[7,3,3,2],[8,3,3,0],[9,3,3,0],[10,3,3,0],[11,3,3,0],[0,4,3,2],[1,4,3,2],[2,4,3,2],[3,4,3,2],[4,4,3,2],[5,4,3,2],[6,4,3,2],[7,4,3,2],[8,4,3,2],[9,4,3,2],[10,4,3,2],[11,4,3,2],[1,5,3,1],[2,5,3,1],[3,5,3,1],[4,5,3,2],[5,5,3,2],[6,5,3,2],[7,5,3,2],[8,5,3,1],[9,5,3,1],[10,5,3,1],[5,6,3,2],[6,6,3,2],[4,7,3,0],[5,7,3,2],[6,7,3,2],[7,7,3,0],[5,8,3,2],[6,8,3,2],[7,2,4,2],[0,4,4,2],[1,4,4,2],[2,4,4,2],[3,4,4,2],[4,4,4,2],[5,4,4,2],[6,4,4,2],[7,4,4,2],[8,4,4,2],[9,4,4,2],[10,4,4,2],[11,4,4,2],[0,5,4,2],[1,5,4,2],[2,5,4,2],[3,5,4,2],[4,5,4,2],[5,5,4,2],[6,5,4,2],[7,5,4,2],[8,5,4,2],[9,5,4,2],[10,5,4,2],[11,5,4,2],[4,6,4,2],[7,6,4,2],[0,5,5,0],[1,5,5,0],[2,5,5,0],[3,5,5,0],[8,5,5,0],[9,5,5,0],[10,5,5,0],[11,5,5,0],[0,5,6,0],[1,5,6,0],[2,5,6,0],[3,5,6,0],[8,5,6,0],[9,5,6,0],[10,5,6,0],[11,5,6,0],[0,6,6,1],[1,6,6,1],[2,6,6,1],[3,6,6,1],[8,6,6,1],[9,6,6,1],[10,6,6,1],[11,6,6,1],[0,6,7,0],[1,6,7,0],[2,6,7,0],[3,6,7,0],[8,6,7,0],[9,6,7,0],[10,6,7,0],[11,6,7,0]],"moves":[[14,2,2,3,4],[14,2,2,4,3],[124,4,4,4,3],[124,0,5,4,3],[130,1,8,4,1],[130,2,8,4,2],[130,2,8,4,3],[16,0,4,4,2],[16,0,5,5,2],[16,4,6,5,3],[85,3,2,5,4],[85,0,1,4,4],[85,4,1,4,3],[146,0,9,6,2],[146,5,9,6,3],[146,0,8,5,3],[146,0,7,5,3],[146,5,6,5,2],[146,3,6,4,3],[141,0,2,5,6],[107,3,4,4,3],[0,0,0,2,0],[6,3,4,6,4],[62,4,5,2,3],[79,3,10,3,3],[79,0,11,4,3],[122,0,2,6,6],[82,5,2,5,4],[82,5,1,5,5],[110,1,12,4,3],[110,1,11,3,3],[128,4,3,5,3],[20,5,7,3,0],[20,0,8,2,0],[117,3,0,2,-1],[117,4,1,2,0],[7,3,3,5,6],[7,0,3,6,6],[71,1,8,4,1],[71,2,8,4,2],[121,5,11,3,1],[121,2,11,4,2],[129,2,10,3,3],[64,0,3,4,5],[64,3,3,5,6],[125,2,2,3,3],[50,5,11,3,1],[26,0,0,0,1],[26,0,1,1,1],[26,0,1,2,1],[83,1,0,3,5],[83,3,0,4,6],[83,1,1,5,6],[142,0,8,2,1],[63,2,3,4,1],[63,2,3,5,2],[63,5,2,5,3],[65,0,1,2,2],[65,3,1,3,3],[65,1,0,4,3],[13,1,9,2,-1],[13,4,9,2,0],[103,5,7,3,1],[103,5,7,3,2],[103,5,6,3,3],[38,3,7,3,2],[38,0,8,2,2],[38,0,9,3,2],[55,3,1,5,4],[3,1,0,5,6],[3,4,0,5,5],[3,4,0,5,4],[76,5,-1,5,4],[76,5,0,5,5],[78,3,1,4,6],[78,1,0,5,6],[77,1,6,4,5],[77,5,7,4,6],[77,0,8,5,6],[97,1,1,6,5],[97,3,1,6,4],[97,1,2,5,4],[96,2,2,4,5],[96,2,2,4,4],[94,0,8,2,3],[94,2,8,2,2],[94,5,9,2,1],[1,1,6,3,5],[1,1,6,4,5],[1,4,6,4,4],[123,2,1,4,4],[18,3,5,2,4],[18,1,6,2,4],[18,5,7,2,3],[108,1,7,7,6],[108,3,7,6,5],[108,3,7,5,4],[100,1,-1,2,1],[100,1,0,3,1],[100,2,0,4,2],[32,0,1,1,1],[32,3,1,2,2],[32,3,1,3,3],[89,2,3,3,3],[30,2,8,8,6],[30,2,8,7,7],[30,0,9,6,7],[116,2,6,5,6],[116,2,6,4,5],[116,4,5,4,4],[90,2,3,8,5],[90,2,3,7,6],[90,2,3,6,7],[5,5,12,3,1],[5,0,11,4,1],[5,0,10,3,1],[119,4,12,4,3],[119,0,11,5,3],[119,2,11,5,4],[36,3,5,6,6],[36,4,6,6,5],[36,1,7,6,5],[36,4,8,6,6],[27,4,4,5,6],[27,4,3,5,7],[27,1,2,6,7],[60,4,7,6,5],[60,3,7,6,4],[136,5,8,6,7],[53,4,11,6,5],[53,4,12,6,6],[53,1,11,5,6],[19,1,9,6,6],[42,1,3,6,5],[42,1,4,6,5],[42,5,5,6,4],[42,1,5,5,4],[57,0,1,6,5],[57,2,1,6,6],[12,3,9,7,6],[12,3,9,6,5],[12,0,8,6,5],[12,3,8,5,4],[61,0,1,6,5],[61,3,1,6,4],[61,3,1,5,3],[131,3,8,6,5],[131,3,8,6,4],[131,3,8,5,3],[48,2,-1,5,5],[48,1,0,6,5],[48,2,0,6,6],[48,5,1,6,7],[93,3,5,4,2],[93,5,4,4,2],[93,0,3,5,2],[93,0,2,4,2],[40,4,2,3,0],[40,2,2,4,1],[40,1,3,4,1],[40,4,4,4,2],[40,4,5,4,2],[40,2,5,5,3],[87,1,-1,5,5],[87,1,0,6,5],[87,2,0,6,6],[66,0,1,2,2],[66,3,1,2,3],[66,3,1,3,4],[66,1,0,4,4],[41,2,0,3,4],[41,2,0,3,3],[86,0,6,0,4],[86,0,7,1,4],[86,0,6,2,4],[86,5,7,2,4],[134,1,8,3,-1],[134,2,8,3,0],[134,5,7,3,1],[134,5,7,3,2],[134,2,7,4,3],[37,3,7,6,5],[37,1,8,6,5],[37,1,9,6,5],[37,1,10,6,5],[37,2,10,6,6],[115,1,2,2,0],[95,2,10,6,7],[95,1,9,5,7],[95,1,8,5,7],[95,2,8,4,6],[95,2,8,4,5],[95,2,8,4,4],[2,3,9,5,4],[56,4,8,4,5],[56,4,7,4,6],[56,4,6,4,5],[56,1,5,4,5],[56,4,4,4,4],[144,3,7,6,5],[144,3,7,7,4],[144,3,7,6,3],[144,3,7,5,3],[143,0,8,4,5],[143,5,9,4,5],[143,3,9,5,5],[67,5,8,4,5],[67,0,9,4,5],[67,3,9,5,6],[9,1,9,6,5],[9,3,9,6,4],[9,0,8,6,4],[9,5,7,6,3],[9,0,6,6,3],[29,1,5,4,5],[29,5,6,4,5],[29,5,7,4,5],[29,5,8,4,5],[29,5,9,4,5],[29,1,8,5,5],[113,4,4,5,6],[113,4,3,5,7],[113,1,2,5,7],[113,1,1,5,7],[113,1,0,6,7],[17,2,0,7,3],[17,1,1,6,3],[17,1,2,6,3],[17,1,3,6,3],[17,1,4,6,3],[17,1,5,6,3],[51,0,1,2,2],[51,3,1,2,3],[51,0,2,2,3],[51,0,3,2,3],[51,3,3,3,4],[51,5,4,3,3],[10,3,7,-1,-1],[10,3,7,0,-2],[10,1,7,1,-2],[10,5,8,1,-1],[10,0,9,2,-1],[10,4,10,2,0],[70,1,1,6,2],[70,4,1,6,3],[70,3,1,5,2],[70,3,1,4,2],[25,0,12,4,4],[25,0,12,5,4],[25,5,11,5,3],[25,5,10,5,2],[25,5,9,5,2],[25,3,9,4,1],[25,3,9,3,1],[45,4,1,6,3],[45,1,2,6,3],[45,1,3,6,3],[45,1,4,6,3],[45,1,5,7,3],[4,3,4,6,5],[4,3,4,7,4],[4,3,4,6,3],[4,1,4,7,3],[72,3,0,5,3],[72,4,1,5,2],[72,1,2,5,2],[72,3,2,4,1],[72,3,2,3,0],[72,1,3,2,0],[33,2,8,4,1],[33,5,7,4,2],[33,5,6,4,2],[31,4,8,3,1],[114,0,2,6,5],[114,0,1,6,5],[114,3,1,6,4],[114,3,1,6,3],[114,3,1,5,2],[114,3,1,4,1],[114,0,0,3,1],[43,4,5,1,3],[43,1,4,2,3],[43,1,3,2,3],[43,1,2,2,3],[43,3,2,3,4],[43,3,2,4,5],[43,0,3,5,5],[23,2,3,4,1],[23,4,4,4,2],[23,4,5,4,2],[8,3,0,5,3],[8,4,1,5,2],[8,1,2,5,2],[8,1,3,5,2],[8,4,4,5,2],[8,4,5,5,2],[118,0,1,4,1],[118,2,1,5,2],[118,1,2,5,2],[118,1,3,5,2],[118,4,4,5,2],[118,1,5,6,2],[118,1,6,5,2],[47,3,6,2,4],[47,3,6,3,4],[47,3,6,4,5],[47,3,6,5,4],[104,1,5,1,3],[104,1,4,2,3],[104,1,3,2,3],[104,1,2,2,3],[104,2,2,3,2],[98,4,9,7,7],[98,0,8,7,7],[98,3,8,7,6],[98,3,8,6,5],[98,3,8,6,4],[98,5,7,6,3],[98,0,6,7,3],[126,0,8,-2,-2],[126,3,8,-1,-1],[126,3,8,0,-1],[126,3,8,1,-1],[126,0,9,2,-1],[126,4,10,2,-1],[126,4,11,2,0],[35,1,8,3,4],[35,2,8,2,3],[35,1,7,1,3],[35,1,6,1,3],[35,1,5,1,3],[35,1,4,2,3],[35,2,4,3,2],[35,5,3,3,1],[106,3,12,5,1],[106,1,11,6,1],[106,5,10,6,1],[106,5,9,6,2],[106,5,9,6,3],[106,0,8,6,3],[106,2,8,6,4],[106,2,8,6,5],[106,0,7,5,5],[106,0,8,4,5],[106,5,9,4,4],[106,2,9,4,3],[139,3,11,6,5],[139,5,10,6,5],[139,1,11,5,5],[139,1,10,4,5],[139,1,9,4,5],[139,2,9,4,4],[74,1,11,6,0],[74,5,11,6,1],[74,5,10,6,1],[74,5,9,6,2],[74,5,9,6,3],[74,0,8,6,3],[74,0,7,6,3],[74,5,6,6,2],[74,0,5,6,2],[74,0,4,5,2],[74,5,3,5,2],[74,0,2,5,2],[74,3,2,4,1],[74,3,2,3,1],[34,4,10,7,6],[34,0,9,7,6],[34,0,8,7,6],[34,3,8,6,5],[34,3,8,6,4],[34,5,7,6,3],[34,0,7,7,3],[34,0,6,8,3],[105,2,11,7,2],[105,0,10,7,2],[105,0,9,6,2],[105,5,9,6,3],[105,0,8,6,3],[105,0,7,6,3],[105,0,7,7,3],[52,4,10,7,6],[52,0,9,7,6],[52,0,8,7,6],[52,3,8,6,5],[52,3,8,6,4],[52,0,7,7,4],[52,3,7,8,3],[52,0,6,9,3],[52,0,5,8,3],[39,0,11,6,1],[39,2,11,7,2],[39,2,11,6,3],[39,1,11,5,3],[39,1,12,4,3],[39,1,12,3,3],[39,4,11,3,4],[39,4,10,3,4],[39,3,10,4,4],[69,0,11,6,1],[69,5,10,6,1],[69,5,9,6,2],[69,5,9,6,3],[69,2,9,6,4],[69,2,9,6,5],[69,1,10,6,5],[69,1,11,5,5],[135,2,11,6,7],[89,2,3,2,2],[89,1,2,2,2],[89,2,2,2,1],[91,5,11,6,1],[91,5,10,6,1],[91,5,9,6,2],[91,5,9,6,3],[91,0,8,6,3],[91,2,8,6,4],[91,5,7,6,3],[91,5,6,6,2],[91,0,5,6,2],[91,0,4,5,2],[91,3,4,4,2],[91,3,4,3,2],[91,1,3,2,2],[91,3,3,3,3],[91,3,3,4,3],[28,5,11,6,1],[28,5,10,6,1],[28,5,9,6,2],[28,5,9,6,3],[28,0,8,6,3],[28,2,8,6,4],[28,5,7,6,3],[28,5,6,6,2],[28,0,5,6,2],[28,0,4,5,2],[28,3,4,4,2],[28,3,4,3,2],[28,1,3,2,2],[28,3,3,3,3],[28,3,3,4,4],[15,4,11,6,3],[15,1,11,5,3],[15,1,12,4,3],[15,1,12,3,3],[15,1,11,2,3],[15,2,11,2,2],[15,2,11,2,1],[44,4,11,6,3],[44,1,11,5,3],[44,2,11,6,4],[44,2,11,6,5],[44,0,10,6,5],[44,2,10,7,6],[44,2,10,6,7],[102,3,10,5,2],[102,3,10,4,1],[102,3,10,3,0],[102,3,10,2,-1],[102,3,10,1,0],[102,3,10,2,1],[54,1,11,5,3],[54,1,12,4,3],[54,1,12,3,3],[54,4,11,3,4],[54,1,10,3,4],[54,1,9,3,4],[54,2,9,3,3],[80,1,11,5,3],[80,1,12,4,3],[80,1,12,3,3],[80,1,11,2,3],[80,1,10,2,3],[80,1,9,2,3],[80,2,9,2,2],[80,1,8,3,2],[147,5,10,6,5],[147,3,10,5,4],[11,1,7,0,-2],[11,1,7,1,-2],[11,5,8,1,-1],[11,0,9,2,-1],[11,2,9,3,0],[11,2,9,4,1],[11,2,9,5,2],[11,4,10,5,3],[73,3,8,0,-1],[73,3,8,1,-1],[73,3,8,1,0],[73,3,8,1,1],[73,3,8,2,2],[73,1,7,3,2],[73,3,7,2,2],[73,5,6,2,2],[73,5,5,2,2],[73,5,4,2,3],[73,2,4,3,2],[73,1,3,2,2],[73,3,3,3,3],[129,2,10,3,2],[145,3,8,1,-1],[145,0,9,2,-1],[145,3,9,1,0],[145,0,10,1,0],[145,3,10,1,1],[145,3,10,2,2],[145,3,10,3,3],[51,3,4,3,4],[51,0,5,3,4],[51,0,6,3,4],[51,4,5,3,3],[24,3,8,1,-1],[24,3,8,1,0],[24,3,8,1,1],[24,3,8,2,2],[24,3,8,2,3],[24,3,8,3,4],[24,4,7,3,4],[24,4,6,3,4],[24,1,5,3,4],[24,1,4,3,4],[24,2,4,3,3],[128,2,3,5,4],[128,2,3,6,5],[128,1,4,5,5],[128,5,5,5,5],[128,5,6,5,5],[128,5,7,5,5],[128,1,8,6,5],[128,1,9,6,5],[128,1,10,6,5],[128,4,11,6,6],[46,2,8,3,-1],[46,2,8,3,0],[46,5,7,3,1],[46,5,7,3,2],[46,5,6,3,2],[46,1,5,3,2],[46,5,4,3,2],[46,5,4,3,1],[46,0,3,4,1],[46,2,3,5,2],[46,2,3,5,3],[46,2,3,5,4],[132,2,8,3,0],[132,2,8,4,1],[132,2,8,5,2],[132,5,7,5,2],[132,0,6,6,2],[132,0,5,6,2],[132,5,4,6,3],[132,5,3,6,4],[132,3,3,5,3]],"correct":[22,22,23,24,24,24,24,25,25,26,26,27,27,27,27,27,27,28,28,28,29,30,31,32,33,33,34,35,35,36,36,37,38,38,39,39,40,40,41,41,42,42,43,44,44,45,46,47,47,47,48,48,48,49,50,50,50,51,51,51,52,52,53,53,53,54,54,54,55,56,56,56,57,57,58,58,59,59,59,60,60,60,61,61,62,62,62,63,63,63,64,65,65,65,66,66,66,67,67,67,68,68,68,69,70,70,70,71,71,71,72,72,72,73,73,73,74,74,74,75,75,75,75,76,76,76,77,77,78,79,79,79,80,81,81,81,81,82,82,83,83,83,83,84,84,84,85,85,85,86,86,86,86,87,87,87,87,88,88,88,88,88,89,89,89,89,90,90,90,90,91,91,92,92,92,92,93,93,93,93,93,94,94,94,94,94,95,96,96,96,96,96,96,97,98,98,98,98,98,99,99,99,99,100,100,100,101,101,101,102,102,102,102,102,103,103,103,103,103,103,104,104,104,104,104,105,105,105,105,105,105,106,106,106,106,106,106,107,107,107,107,107,107,108,108,108,108,109,109,109,109,109,109,109,110,110,110,110,110,111,111,111,111,112,112,112,112,112,112,113,113,113,114,115,115,115,115,115,115,115,116,116,116,116,116,116,116,117,117,117,118,118,118,118,118,118,119,119,119,119,119,119,119,120,120,120,120,121,121,121,121,121,122,122,122,122,122,122,122,123,123,123,123,123,123,123,124,124,124,124,124,124,124,124,125,125,125,125,125,125,125,125,125,125,125,126,126,126,126,126,126,126,127,127,127,127,127,127,127,127,127,127,127,127,127,127,128,128,128,128,128,128,128,128,129,129,129,129,129,129,129,130,130,130,130,130,130,130,130,130,131,131,131,131,131,131,131,131,131,132,132,132,132,132,132,132,132,133,134,133,133,134,134,134,134,134,134,134,134,134,134,134,134,134,134,134,135,135,135,135,135,135,135,135,135,135,135,135,135,135,135,136,136,136,136,136,136,136,137,137,137,137,137,137,137,138,138,138,138,138,138,139,139,139,139,139,139,139,140,140,140,140,140,140,140,140,141,141,142,142,142,142,142,142,142,142,143,143,143,143,143,143,143,143,143,143,143,143,143,144,144,144,144,144,144,144,144,145,144,144,144,145,145,145,145,145,145,145,145,145,145,145,146,145,145,145,145,145,145,145,145,145,146,146,146,146,146,146,146,146,146,146,146,146,147,147,147,147,147,147,147,147,147,148],"fitness":-0.9879711934156379,"footer":"Simulator, data and cube colours: ESA Advanced Concepts Team, SpOC 3 Programmable Cubes (github.com/esa/SpOC3, GPL-3.0). Solution: MAPLE (this project). Commands 0/1 pivot around z, 2/3 around x, 4/5 around y; even = counter-clockwise."}</script>
+<script>
+(() => {
+  "use strict";
+  const D = JSON.parse(document.getElementById("data").textContent);
+  const N = D.n, L = D.correct.length - 1;
+  const STATUS = { correct: "#2e9e5b", wrong: "#d64545", outside: "#555555", empty: "#f0a020" };
+  const AXIS = ["z", "z", "x", "x", "y", "y"];
+
+  // ---------- state: positions after `step` commands ----------
+  const key = (x, y, z) => x + "," + y + "," + z;
+  let pos = [], occ = new Map(), step = 0;
+  function reset() {
+    pos = D.initial.map(p => p.slice());
+    occ = new Map();
+    pos.forEach((p, i) => occ.set(key(p[0], p[1], p[2]), i));
+    step = 0;
+  }
+  function goTo(target) {
+    target = Math.max(0, Math.min(L, target | 0));
+    if (target < step) reset();
+    for (; step < target; step++) {
+      const m = D.moves[step], c = m[0], p = pos[c];
+      occ.delete(key(p[0], p[1], p[2]));
+      pos[c] = [m[2], m[3], m[4]];
+      occ.set(key(m[2], m[3], m[4]), c);
+    }
+  }
+  const targetType = new Map(D.target.map(t => [key(t[0], t[1], t[2]), t[3]]));
+
+  // ---------- camera ----------
+  const cv = document.getElementById("view"), ctx = cv.getContext("2d");
+  const all = D.initial.concat(D.target.map(t => t.slice(0, 3)), D.moves.map(m => [m[2], m[3], m[4]]));
+  const lo = [0, 1, 2].map(i => Math.min(...all.map(p => p[i]))), hi = [0, 1, 2].map(i => Math.max(...all.map(p => p[i])));
+  const tlo = [0, 1, 2].map(i => Math.min(...D.target.map(p => p[i]))), thi = [0, 1, 2].map(i => Math.max(...D.target.map(p => p[i])));
+  const center = [0, 1, 2].map(i => (tlo[i] + thi[i]) / 2);
+  const diag = Math.hypot(hi[0] - lo[0] + 1, hi[1] - lo[1] + 1, hi[2] - lo[2] + 1);
+  let yaw = -0.9, pitch = 0.55, zoom = 1.0;
+
+  const FACES = [ // normal, 4 corner offsets
+    [[1, 0, 0], [[.5, -.5, -.5], [.5, .5, -.5], [.5, .5, .5], [.5, -.5, .5]]],
+    [[-1, 0, 0], [[-.5, -.5, -.5], [-.5, -.5, .5], [-.5, .5, .5], [-.5, .5, -.5]]],
+    [[0, 1, 0], [[-.5, .5, -.5], [-.5, .5, .5], [.5, .5, .5], [.5, .5, -.5]]],
+    [[0, -1, 0], [[-.5, -.5, -.5], [.5, -.5, -.5], [.5, -.5, .5], [-.5, -.5, .5]]],
+    [[0, 0, 1], [[-.5, -.5, .5], [.5, -.5, .5], [.5, .5, .5], [-.5, .5, .5]]],
+    [[0, 0, -1], [[-.5, -.5, -.5], [-.5, .5, -.5], [.5, .5, -.5], [.5, -.5, -.5]]],
+  ];
+  const LIGHT = (() => { const v = [0.35, -0.55, 0.76], n = Math.hypot(...v); return v.map(x => x / n); })();
+  const rgbCache = new Map();
+  function rgb(hex) {
+    if (!rgbCache.has(hex)) rgbCache.set(hex, [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)));
+    return rgbCache.get(hex);
+  }
+  function shade(hex, n, alpha) {
+    const b = 0.62 + 0.38 * Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
+    const c = rgb(hex).map(v => Math.round(Math.min(255, v * b + (hex === "#000000" ? 40 * b : 0))));
+    return `rgba(${c[0]},${c[1]},${c[2]},${alpha})`;
+  }
+
+  function colourOf(i) {
+    const p = pos[i];
+    if (mode.value === "type") return D.colours[D.types[i]];
+    const t = targetType.get(key(p[0], p[1], p[2]));
+    return t === undefined ? STATUS.outside : (t === D.types[i] ? STATUS.correct : STATUS.wrong);
+  }
+
+  function draw() {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const scale = zoom * Math.min(w, h) / (diag * 0.95);
+    const proj = (x, y, z) => {
+      x -= center[0]; y -= center[1]; z -= center[2];
+      const xr = x * cy - y * sy, yr = x * sy + y * cy;
+      return [w / 2 + scale * xr, h / 2 - scale * (z * cp - yr * sp), yr * cp + z * sp];
+    };
+    const faces = [];
+    const moved = step > 0 ? D.moves[step - 1][0] : -1;
+    const addCell = (c, fill, alpha, stroke, isFilled) => {
+      for (const [n, corners] of FACES) {
+        const nb = key(c[0] + n[0], c[1] + n[1], c[2] + n[2]);
+        if (isFilled(nb)) continue; // hidden face between two neighbours
+        const nf = (n[0] * sy + n[1] * cy) * cp + n[2] * sp; // normal component along the viewing direction
+        if (nf > 0) continue; // faces away from the viewer
+        const pts = corners.map(o => proj(c[0] + o[0], c[1] + o[1], c[2] + o[2]));
+        faces.push({ pts, depth: (pts[0][2] + pts[1][2] + pts[2][2] + pts[3][2]) / 4, fill: shade(fill, n, alpha), stroke });
+      }
+    };
+    const filled = k => occ.has(k);
+    if (ghost.checked) {
+      const empty = D.target.filter(t => !occ.has(key(t[0], t[1], t[2])));
+      const emptySet = new Set(empty.map(t => key(t[0], t[1], t[2])));
+      for (const t of empty) addCell(t, STATUS.empty, 0.22, null, k => occ.has(k) || emptySet.has(k));
+    }
+    for (let i = 0; i < N; i++) addCell(pos[i], colourOf(i), 1, i === moved ? "#e00000" : "rgba(0,0,0,0.55)", filled);
+    faces.sort((a, b) => b.depth - a.depth);
+    for (const f of faces) {
+      ctx.beginPath();
+      ctx.moveTo(f.pts[0][0], f.pts[0][1]);
+      for (let k = 1; k < 4; k++) ctx.lineTo(f.pts[k][0], f.pts[k][1]);
+      ctx.closePath();
+      ctx.fillStyle = f.fill; ctx.fill();
+      if (f.stroke) { ctx.lineWidth = f.stroke === "#e00000" ? 2.2 : 0.6; ctx.strokeStyle = f.stroke; ctx.stroke(); }
+    }
+  }
+
+  // ---------- progress chart (C over the command sequence) ----------
+  const sp = document.getElementById("spark"), sctx = sp.getContext("2d");
+  function drawSpark() {
+    const dpr = window.devicePixelRatio || 1, w = sp.clientWidth, h = sp.clientHeight;
+    sp.width = Math.round(w * dpr); sp.height = Math.round(h * dpr);
+    sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const pad = 4, x = k => pad + (w - 2 * pad) * k / Math.max(1, L), y = c => h - pad - (h - 2 * pad) * c / N;
+    sctx.strokeStyle = "#dcdcdc"; sctx.lineWidth = 1;
+    sctx.beginPath(); sctx.moveTo(pad, y(N)); sctx.lineTo(w - pad, y(N)); sctx.stroke();
+    sctx.fillStyle = "#5f5f5f"; sctx.font = "11px system-ui, sans-serif";
+    sctx.fillText(`all ${N} cubes`, pad + 2, y(N) + 12);
+    sctx.strokeStyle = "#00a37f"; sctx.lineWidth = 2; sctx.beginPath();
+    D.correct.forEach((c, k) => (k ? sctx.lineTo(x(k), y(c)) : sctx.moveTo(x(k), y(c))));
+    sctx.stroke();
+    sctx.strokeStyle = "#191919"; sctx.lineWidth = 1.5;
+    sctx.beginPath(); sctx.moveTo(x(step), pad); sctx.lineTo(x(step), h - pad); sctx.stroke();
+  }
+
+  // ---------- text ----------
+  const fmt = n => n.toLocaleString("en-US");
+  function fitness(k) {
+    const F = 0.9 * D.correct[k] / N + 0.1 * (1 - k / D.lmax);
+    return -(F - D.f0) / (1 - D.f0);
+  }
+  function legend() {
+    const el = document.getElementById("legend");
+    let html = "";
+    if (mode.value === "type") {
+      html += "<h2>Cube types</h2>";
+      D.colours.forEach((c, t) => {
+        const n = D.types.filter(x => x === t).length;
+        html += `<div class="row"><span class="sw" style="background:${c}"></span>type ${t} (${D.colourNames[t]}): ${n} cubes</div>`;
+      });
+    } else {
+      html += "<h2>Status</h2>";
+      [["correct", "on a target cell of its type"], ["wrong", "on a target cell of another type"], ["outside", "not on a target cell"]]
+        .forEach(([k, label]) => { html += `<div class="row"><span class="sw" style="background:${STATUS[k]}"></span>${label}</div>`; });
+    }
+    if (ghost.checked) html += `<div class="row"><span class="sw" style="background:${STATUS.empty};opacity:.45"></span>empty target cell</div>`;
+    html += `<div class="row"><span class="sw" style="background:#fff;border:2px solid #e00000"></span>cube moved by the last command</div>`;
+    el.innerHTML = html;
+  }
+  function update() {
+    document.getElementById("sStep").innerHTML = `${fmt(step)} <small>/ ${fmt(L)}</small>`;
+    document.getElementById("sC").innerHTML = `${fmt(D.correct[step])} <small>/ ${fmt(N)}</small>`;
+    document.getElementById("sF").textContent = fitness(step).toFixed(4);
+    if (step > 0) {
+      const m = D.moves[step - 1];
+      const dir = m[1] % 2 === 0 ? "counter-clockwise" : "clockwise";
+      document.getElementById("sMove").textContent =
+        `cube ${m[0]} (type ${D.types[m[0]]}): command ${m[1]}, pivot ${dir} around the ${AXIS[m[1]]}-axis → (${m[2]}, ${m[3]}, ${m[4]})`;
+    } else {
+      document.getElementById("sMove").textContent = "start configuration";
+    }
+    slider.value = step;
+    draw(); drawSpark();
+  }
+
+  // ---------- controls ----------
+  const slider = document.getElementById("slider"), speed = document.getElementById("speed");
+  const mode = document.getElementById("mode"), ghost = document.getElementById("ghost"), bPlay = document.getElementById("bPlay");
+  slider.max = L;
+  let playing = false, last = 0, acc = 0;
+  function setPlaying(p) {
+    playing = p; bPlay.textContent = p ? "❚❚ Pause" : "▶ Play";
+    if (p) { if (step >= L) { reset(); } last = performance.now(); acc = 0; requestAnimationFrame(tick); }
+    update();
+  }
+  function tick(now) {
+    if (!playing) return;
+    acc += (now - last) / 1000 * Number(speed.value); last = now;
+    const n = Math.floor(acc);
+    if (n > 0) { acc -= n; goTo(step + n); update(); }
+    if (step >= L) { setPlaying(false); return; }
+    requestAnimationFrame(tick);
+  }
+  bPlay.onclick = () => setPlaying(!playing);
+  document.getElementById("bStart").onclick = () => { setPlaying(false); goTo(0); update(); };
+  document.getElementById("bEnd").onclick = () => { setPlaying(false); goTo(L); update(); };
+  document.getElementById("bBack").onclick = () => { setPlaying(false); goTo(step - 1); update(); };
+  document.getElementById("bFwd").onclick = () => { setPlaying(false); goTo(step + 1); update(); };
+  slider.oninput = () => { goTo(Number(slider.value)); update(); };
+  mode.onchange = () => { legend(); update(); };
+  ghost.onchange = () => { legend(); update(); };
+  window.addEventListener("keydown", e => {
+    if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT" && e.target.type !== "range") return;
+    if (e.code === "Space") { e.preventDefault(); setPlaying(!playing); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); setPlaying(false); goTo(step + 1); update(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); setPlaying(false); goTo(step - 1); update(); }
+    else if (e.key === "Home") { setPlaying(false); goTo(0); update(); }
+    else if (e.key === "End") { setPlaying(false); goTo(L); update(); }
+  });
+  let drag = null;
+  cv.addEventListener("pointerdown", e => { drag = [e.clientX, e.clientY, yaw, pitch]; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener("pointermove", e => {
+    if (!drag) return;
+    yaw = drag[2] + (e.clientX - drag[0]) * 0.008;
+    pitch = Math.max(-1.5, Math.min(1.5, drag[3] + (e.clientY - drag[1]) * 0.008));
+    draw();
+  });
+  cv.addEventListener("pointerup", () => { drag = null; });
+  cv.addEventListener("wheel", e => { e.preventDefault(); zoom = Math.max(0.3, Math.min(6, zoom * Math.exp(-e.deltaY * 0.0012))); draw(); }, { passive: false });
+  window.addEventListener("resize", update);
+
+  // ---------- start ----------
+  document.getElementById("title").textContent = `${D.name}: MAPLE assembly, command by command`;
+  document.getElementById("subtitle").textContent =
+    `${fmt(N)} cubes, ${fmt(L)} commands, ${fmt(D.correct[L])} of ${fmt(N)} correct at the end, ` +
+    `official fitness ${D.fitness.toFixed(4)} (re-computed by ESA's evaluator when this page was generated)`;
+  document.getElementById("foot").textContent = D.footer;
+  reset(); legend(); update();
+  window.__viewer = { goTo: k => { goTo(k); update(); }, fitness, get step() { return step; }, L, N };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,672 @@
+{
+ "JWST": {
+  "Phase 8 MAPLE": {
+   "runs": 10,
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "mean_C": 532.5,
+   "mean_empty_target_cells": 96.2,
+   "empty_cells_share": {
+    "enclosed: pocket": 0.2391335940185527,
+    "enclosed: sealed single cell": 0.0010869565217391304,
+    "open": 0.7597794494597082
+   },
+   "mean_misplaced_cubes": 110.5,
+   "misplaced_share": {
+    "articulation": 0.6640287283765369,
+    "detachable, no path": 0.31525055090274234,
+    "detachable, path": 0.02072072072072072
+   },
+   "type_balance_per_run": {
+    "0": {
+     "0": {
+      "misplaced cubes": 1,
+      "free target cells": 1
+     },
+     "1": {
+      "misplaced cubes": 81,
+      "free target cells": 78
+     },
+     "2": {
+      "misplaced cubes": 3,
+      "free target cells": 2
+     },
+     "3": {
+      "misplaced cubes": 14,
+      "free target cells": 11
+     },
+     "4": {
+      "misplaced cubes": 8,
+      "free target cells": 3
+     }
+    },
+    "1": {
+     "0": {
+      "misplaced cubes": 1,
+      "free target cells": 1
+     },
+     "1": {
+      "misplaced cubes": 84,
+      "free target cells": 80
+     },
+     "2": {
+      "misplaced cubes": 3,
+      "free target cells": 2
+     },
+     "3": {
+      "misplaced cubes": 18,
+      "free target cells": 15
+     },
+     "4": {
+      "misplaced cubes": 11,
+      "free target cells": 6
+     }
+    },
+    "2": {
+     "0": {
+      "misplaced cubes": 1,
+      "free target cells": 1
+     },
+     "1": {
+      "misplaced cubes": 86,
+      "free target cells": 81
+     },
+     "2": {
+      "misplaced cubes": 3,
+      "free target cells": 1
+     },
+     "3": {
+      "misplaced cubes": 19,
+      "free target cells": 16
+     },
+     "4": {
+      "misplaced cubes": 8,
+      "free target cells": 4
+     }
+    },
+    "3": {
+     "0": {
+      "misplaced cubes": 1,
+      "free target cells": 1
+     },
+     "1": {
+      "misplaced cubes": 81,
+      "free target cells": 75
+     },
+     "2": {
+      "misplaced cubes": 4,
+      "free target cells": 3
+     },
+     "3": {
+      "misplaced cubes": 17,
+      "free target cells": 13
+     },
+     "4": {
+      "misplaced cubes": 9,
+      "free target cells": 3
+     }
+    },
+    "4": {
+     "0": {
+      "misplaced cubes": 1,
+      "free target cells": 1
+     },
+     "1": {
+      "misplaced cubes": 75,
+      "free target cells": 69
+     },
+     "2": {
+      "misplaced cubes": 4,
+      "free target cells": 3
+     },
+     "3": {
+      "misplaced cubes": 15,
+      "free target cells": 11
+     },
+     "4": {
+      "misplaced cubes": 9,
+      "free target cells": 4
+     }
+    },
+    "5": {
+     "0": {
+      "misplaced cubes": 1,
+      "free target cells": 1
+     },
+     "1": {
+      "misplaced cubes": 81,
+      "free target cells": 77
+     },
+     "2": {
+      "misplaced cubes": 3,
+      "free target cells": 2
+     },
+     "3": {
+      "misplaced cubes": 16,
+      "free target cells": 14
+     },
+     "4": {
+      "misplaced cubes": 10,
+      "free target cells": 5
+     }
+    },
+    "6": {
+     "0": {
+      "misplaced cubes": 1,
+      "free target cells": 1
+     },
+     "1": {
+      "misplaced cubes": 85,
+      "free target cells": 80
+     },
+     "2": {
+      "misplaced cubes": 3,
+      "free target cells": 2
+     },
+     "3": {
+      "misplaced cubes": 14,
+      "free target cells": 10
+     },
+     "4": {
+      "misplaced cubes": 7,
+      "free target cells": 3
+     }
+    },
+    "7": {
+     "0": {
+      "misplaced cubes": 1,
+      "free target cells": 1
+     },
+     "1": {
+      "misplaced cubes": 74,
+      "free target cells": 69
+     },
+     "2": {
+      "misplaced cubes": 4,
+      "free target cells": 3
+     },
+     "3": {
+      "misplaced cubes": 18,
+      "free target cells": 14
+     },
+     "4": {
+      "misplaced cubes": 10,
+      "free target cells": 5
+     }
+    },
+    "8": {
+     "0": {
+      "misplaced cubes": 1,
+      "free target cells": 1
+     },
+     "1": {
+      "misplaced cubes": 85,
+      "free target cells": 79
+     },
+     "2": {
+      "misplaced cubes": 3,
+      "free target cells": 2
+     },
+     "3": {
+      "misplaced cubes": 18,
+      "free target cells": 14
+     },
+     "4": {
+      "misplaced cubes": 9,
+      "free target cells": 4
+     }
+    },
+    "9": {
+     "0": {
+      "misplaced cubes": 1,
+      "free target cells": 1
+     },
+     "1": {
+      "misplaced cubes": 74,
+      "free target cells": 69
+     },
+     "2": {
+      "misplaced cubes": 3,
+      "free target cells": 2
+     },
+     "3": {
+      "misplaced cubes": 17,
+      "free target cells": 13
+     },
+     "4": {
+      "misplaced cubes": 9,
+      "free target cells": 5
+     }
+    }
+   }
+  },
+  "Phase 11 inside-out (mu10_slack3)": {
+   "runs": 10,
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    4,
+    6,
+    7,
+    8,
+    9
+   ],
+   "mean_C": 590,
+   "mean_empty_target_cells": 43.5,
+   "empty_cells_share": {
+    "enclosed: pocket": 0.2986801773287677,
+    "open": 0.7013198226712323
+   },
+   "mean_misplaced_cubes": 53,
+   "misplaced_share": {
+    "articulation": 0.6689109382259995,
+    "detachable, no path": 0.31119110259032706,
+    "detachable, path": 0.01989795918367347
+   },
+   "type_balance_per_run": {
+    "0": {
+     "0": {
+      "misplaced cubes": 1,
+      "free target cells": 1
+     },
+     "1": {
+      "misplaced cubes": 40,
+      "free target cells": 33
+     },
+     "2": {
+      "misplaced cubes": 5,
+      "free target cells": 4
+     },
+     "3": {
+      "misplaced cubes": 9,
+      "free target cells": 6
+     },
+     "4": {
+      "misplaced cubes": 7,
+      "free target cells": 4
+     }
+    },
+    "1": {
+     "0": {
+      "misplaced cubes": 1,
+      "free target cells": 1
+     },
+     "1": {
+      "misplaced cubes": 35,
+      "free target cells": 28
+     },
+     "2": {
+      "misplaced cubes": 6,
+      "free target cells": 6
+     },
+     "3": {
+      "misplaced cubes": 7,
+      "free target cells": 4
+     },
+     "4": {
+      "misplaced cubes": 5,
+      "free target cells": 4
+     }
+    },
+    "2": {
+     "0": {
+      "misplaced cubes": 1,
+      "free target cells": 1
+     },
+     "1": {
+      "misplaced cubes": 34,
+      "free target cells": 31
+     },
+     "2": {
+      "misplaced cubes": 4,
+      "free target cells": 3
+     },
+     "3": {
+      "misplaced cubes": 6,
+      "free target cells": 4
+     },
+     "4": {
+      "misplaced cubes": 5,
+      "free target cells": 3
+     }
+    },
+    "3": {
+     "0": {
+      "misplaced cubes": 1,
+      "free target cells": 1
+     },
+     "1": {
+      "misplaced cubes": 35,
+      "free target cells": 30
+     },
+     "2": {
+      "misplaced cubes": 6,
+      "free target cells": 6
+     },
+     "3": {
+      "misplaced cubes": 10,
+      "free target cells": 6
+     },
+     "4": {
+      "misplaced cubes": 4,
+      "free target cells": 3
+     }
+    },
+    "5": {
+     "0": {
+      "misplaced cubes": 1,
+      "free target cells": 1
+     },
+     "1": {
+      "misplaced cubes": 32,
+      "free target cells": 28
+     },
+     "2": {
+      "misplaced cubes": 5,
+      "free target cells": 5
+     },
+     "3": {
+      "misplaced cubes": 5,
+      "free target cells": 3
+     },
+     "4": {
+      "misplaced cubes": 3,
+      "free target cells": 2
+     }
+    },
+    "4": {
+     "0": {
+      "misplaced cubes": 1,
+      "free target cells": 1
+     },
+     "1": {
+      "misplaced cubes": 39,
+      "free target cells": 34
+     },
+     "2": {
+      "misplaced cubes": 6,
+      "free target cells": 5
+     },
+     "3": {
+      "misplaced cubes": 10,
+      "free target cells": 8
+     },
+     "4": {
+      "misplaced cubes": 6,
+      "free target cells": 3
+     }
+    },
+    "6": {
+     "0": {
+      "misplaced cubes": 1,
+      "free target cells": 1
+     },
+     "1": {
+      "misplaced cubes": 34,
+      "free target cells": 29
+     },
+     "2": {
+      "misplaced cubes": 5,
+      "free target cells": 5
+     },
+     "3": {
+      "misplaced cubes": 5,
+      "free target cells": 3
+     },
+     "4": {
+      "misplaced cubes": 5,
+      "free target cells": 2
+     }
+    },
+    "7": {
+     "0": {
+      "misplaced cubes": 1,
+      "free target cells": 1
+     },
+     "1": {
+      "misplaced cubes": 35,
+      "free target cells": 31
+     },
+     "2": {
+      "misplaced cubes": 3,
+      "free target cells": 3
+     },
+     "3": {
+      "misplaced cubes": 7,
+      "free target cells": 4
+     },
+     "4": {
+      "misplaced cubes": 3,
+      "free target cells": 3
+     }
+    },
+    "8": {
+     "0": {
+      "misplaced cubes": 1,
+      "free target cells": 1
+     },
+     "1": {
+      "misplaced cubes": 33,
+      "free target cells": 28
+     },
+     "2": {
+      "misplaced cubes": 5,
+      "free target cells": 5
+     },
+     "3": {
+      "misplaced cubes": 7,
+      "free target cells": 5
+     },
+     "4": {
+      "misplaced cubes": 4,
+      "free target cells": 3
+     }
+    },
+    "9": {
+     "0": {
+      "misplaced cubes": 1,
+      "free target cells": 1
+     },
+     "1": {
+      "misplaced cubes": 33,
+      "free target cells": 28
+     },
+     "2": {
+      "misplaced cubes": 6,
+      "free target cells": 5
+     },
+     "3": {
+      "misplaced cubes": 7,
+      "free target cells": 5
+     },
+     "4": {
+      "misplaced cubes": 4,
+      "free target cells": 3
+     }
+    }
+   }
+  }
+ },
+ "Enterprise": {
+  "Phase 8 MAPLE (no time limit)": {
+   "runs": 1,
+   "seeds": [
+    0
+   ],
+   "mean_C": 1350,
+   "mean_empty_target_cells": 106,
+   "empty_cells_share": {
+    "enclosed: pocket": 0.24528301886792453,
+    "open": 0.7547169811320755
+   },
+   "mean_misplaced_cubes": 122,
+   "misplaced_share": {
+    "articulation": 0.6475409836065574,
+    "detachable, no path": 0.3524590163934426
+   },
+   "type_balance_per_run": {
+    "0": {
+     "0": {
+      "misplaced cubes": 80,
+      "free target cells": 68
+     },
+     "2": {
+      "misplaced cubes": 3,
+      "free target cells": 3
+     },
+     "3": {
+      "misplaced cubes": 10,
+      "free target cells": 8
+     },
+     "4": {
+      "misplaced cubes": 1,
+      "free target cells": 1
+     },
+     "5": {
+      "misplaced cubes": 4,
+      "free target cells": 4
+     },
+     "6": {
+      "misplaced cubes": 6,
+      "free target cells": 5
+     },
+     "8": {
+      "misplaced cubes": 15,
+      "free target cells": 14
+     },
+     "9": {
+      "misplaced cubes": 3,
+      "free target cells": 3
+     }
+    }
+   }
+  },
+  "Phase 11 inside-out (mu10_slack3)": {
+   "runs": 3,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "mean_C": 1371,
+   "mean_empty_target_cells": 84.66666666666667,
+   "empty_cells_share": {
+    "open": 1.0
+   },
+   "mean_misplaced_cubes": 101,
+   "misplaced_share": {
+    "articulation": 0.6508962500616894,
+    "detachable, no path": 0.34910374993831056
+   },
+   "type_balance_per_run": {
+    "0": {
+     "0": {
+      "misplaced cubes": 68,
+      "free target cells": 58
+     },
+     "2": {
+      "misplaced cubes": 3,
+      "free target cells": 3
+     },
+     "3": {
+      "misplaced cubes": 10,
+      "free target cells": 9
+     },
+     "5": {
+      "misplaced cubes": 5,
+      "free target cells": 5
+     },
+     "6": {
+      "misplaced cubes": 4,
+      "free target cells": 4
+     },
+     "8": {
+      "misplaced cubes": 5,
+      "free target cells": 3
+     },
+     "9": {
+      "misplaced cubes": 2,
+      "free target cells": 2
+     }
+    },
+    "1": {
+     "0": {
+      "misplaced cubes": 65,
+      "free target cells": 53
+     },
+     "2": {
+      "misplaced cubes": 3,
+      "free target cells": 3
+     },
+     "3": {
+      "misplaced cubes": 11,
+      "free target cells": 10
+     },
+     "4": {
+      "misplaced cubes": 1,
+      "free target cells": 1
+     },
+     "5": {
+      "misplaced cubes": 5,
+      "free target cells": 5
+     },
+     "6": {
+      "misplaced cubes": 5,
+      "free target cells": 5
+     },
+     "8": {
+      "misplaced cubes": 5,
+      "free target cells": 3
+     },
+     "9": {
+      "misplaced cubes": 3,
+      "free target cells": 3
+     }
+    },
+    "2": {
+     "0": {
+      "misplaced cubes": 77,
+      "free target cells": 63
+     },
+     "2": {
+      "misplaced cubes": 3,
+      "free target cells": 2
+     },
+     "3": {
+      "misplaced cubes": 11,
+      "free target cells": 8
+     },
+     "5": {
+      "misplaced cubes": 3,
+      "free target cells": 3
+     },
+     "6": {
+      "misplaced cubes": 8,
+      "free target cells": 7
+     },
+     "8": {
+      "misplaced cubes": 5,
+      "free target cells": 3
+     },
+     "9": {
+      "misplaced cubes": 1,
+      "free target cells": 1
+     }
+    }
+   }
+  }
+ }
+}

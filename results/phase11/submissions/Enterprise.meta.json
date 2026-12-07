@@ -1,0 +1,9 @@
+{
+ "problem": "Enterprise",
+ "experiment": "fill_order",
+ "config": "mu10_slack3",
+ "seed": 0,
+ "official_fitness": -0.9062218153364632,
+ "correct": 1375,
+ "commands": 5828
+}

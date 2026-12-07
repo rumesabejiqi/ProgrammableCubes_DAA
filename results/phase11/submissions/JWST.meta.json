@@ -1,0 +1,9 @@
+{
+ "problem": "JWST",
+ "experiment": "fill_order",
+ "config": "mu10_slack3",
+ "seed": 5,
+ "official_fitness": -0.8951066592592594,
+ "correct": 597,
+ "commands": 2707
+}
