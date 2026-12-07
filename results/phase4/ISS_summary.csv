@@ -1,0 +1,3 @@
+algorithm,runs,valid_runs,best_fitness,mean_fitness,worst_fitness,std_fitness,mean_correct,best_correct,mean_commands,mean_raw_commands,mean_seconds,mean_candidate_evaluations,peak_python_memory_mb_seed0,stop_reasons
+random_walk,10,10,-0.028896531452087034,-0.011176072898295105,-0.0,0.009270202617512985,23.5,26,33.5,6000,2.27366,26599.4,2.33,"{""max_steps"": 10}"
+greedy,10,10,-0.3459218106995885,-0.3206250440917108,-0.24342151675485016,0.032775475713322476,62.8,66,146.4,148.2,5.87474,38826.3,0.38,"{""local_optimum"": 10}"
