@@ -1,0 +1,29 @@
+[
+  {
+    "problem": "ISS",
+    "log10_chromosomes": 17690.5,
+    "log10_type_arrangements_on_target_shape": 62.7,
+    "type_arrangements_that_score_100pct": 1,
+    "branching_factor_at_start": 219,
+    "depth_lower_bound": 239,
+    "log10_tree_nodes_to_lower_bound_depth": 559.4
+  },
+  {
+    "problem": "JWST",
+    "log10_chromosomes": 107590.9,
+    "log10_type_arrangements_on_target_shape": 237.8,
+    "type_arrangements_that_score_100pct": 1,
+    "branching_factor_at_start": 785,
+    "depth_lower_bound": 1070,
+    "log10_tree_nodes_to_lower_bound_depth": 3097.5
+  },
+  {
+    "problem": "Enterprise",
+    "log10_chromosomes": 394605.9,
+    "log10_type_arrangements_on_target_shape": 404.1,
+    "type_arrangements_that_score_100pct": 1,
+    "branching_factor_at_start": 1891,
+    "depth_lower_bound": 2246,
+    "log10_tree_nodes_to_lower_bound_depth": 7359.4
+  }
+]
