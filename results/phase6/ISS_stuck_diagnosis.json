@@ -1,0 +1,102 @@
+[
+  {
+    "seed": 0,
+    "stop": "no_candidate",
+    "C": 134,
+    "misplaced": 14,
+    "unfilled_target_cells": 14,
+    "unfilled_but_occupied_by_wrong_type": 5,
+    "unfilled_empty": 9,
+    "unfilled_empty_sealed_all_6_faces_occupied": 2,
+    "misplaced_reasons": {
+      "detachable, but no path to a free own-type cell": 5,
+      "not detachable (articulation point)": 9
+    },
+    "missing_by_type": {
+      "0": 5,
+      "1": 3,
+      "2": 6
+    },
+    "misplaced_on_non_target_cells": 9
+  },
+  {
+    "seed": 1,
+    "stop": "no_candidate",
+    "C": 133,
+    "misplaced": 15,
+    "unfilled_target_cells": 15,
+    "unfilled_but_occupied_by_wrong_type": 5,
+    "unfilled_empty": 10,
+    "unfilled_empty_sealed_all_6_faces_occupied": 1,
+    "misplaced_reasons": {
+      "detachable, but no path to a free own-type cell": 6,
+      "not detachable (articulation point)": 9
+    },
+    "missing_by_type": {
+      "0": 6,
+      "1": 2,
+      "2": 7
+    },
+    "misplaced_on_non_target_cells": 10
+  },
+  {
+    "seed": 2,
+    "stop": "no_candidate",
+    "C": 136,
+    "misplaced": 12,
+    "unfilled_target_cells": 12,
+    "unfilled_but_occupied_by_wrong_type": 3,
+    "unfilled_empty": 9,
+    "unfilled_empty_sealed_all_6_faces_occupied": 1,
+    "misplaced_reasons": {
+      "detachable, but no path to a free own-type cell": 5,
+      "not detachable (articulation point)": 7
+    },
+    "missing_by_type": {
+      "0": 4,
+      "1": 1,
+      "2": 7
+    },
+    "misplaced_on_non_target_cells": 9
+  },
+  {
+    "seed": 3,
+    "stop": "no_candidate",
+    "C": 137,
+    "misplaced": 11,
+    "unfilled_target_cells": 11,
+    "unfilled_but_occupied_by_wrong_type": 2,
+    "unfilled_empty": 9,
+    "unfilled_empty_sealed_all_6_faces_occupied": 2,
+    "misplaced_reasons": {
+      "detachable, but no path to a free own-type cell": 4,
+      "not detachable (articulation point)": 7
+    },
+    "missing_by_type": {
+      "0": 3,
+      "1": 2,
+      "2": 6
+    },
+    "misplaced_on_non_target_cells": 9
+  },
+  {
+    "seed": 4,
+    "stop": "no_candidate",
+    "C": 137,
+    "misplaced": 11,
+    "unfilled_target_cells": 11,
+    "unfilled_but_occupied_by_wrong_type": 2,
+    "unfilled_empty": 9,
+    "unfilled_empty_sealed_all_6_faces_occupied": 1,
+    "misplaced_reasons": {
+      "detachable, but no path to a free own-type cell": 4,
+      "not detachable (articulation point)": 7
+    },
+    "missing_by_type": {
+      "0": 3,
+      "1": 2,
+      "2": 6
+    },
+    "misplaced_on_non_target_cells": 9
+  }
+]
