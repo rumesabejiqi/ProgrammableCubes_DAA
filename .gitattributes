@@ -1,3 +1,4 @@
 # Generated output (3D viewers with embedded solutions, figures, runs): not counted in GitHub language stats
-results/** linguist-generated=true linguist-detectable=false
-results/**/*.html linguist-generated=true linguist-detectable=false
+results/** linguist-generated=true linguist-vendored=true linguist-detectable=false
+results/**/*.html linguist-generated=true linguist-vendored=true linguist-detectable=false
+docs/** linguist-documentation=true
