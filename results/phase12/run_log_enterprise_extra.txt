@@ -1,0 +1,5 @@
+4 runs to do (2 already stored)
+          p12 seed  6: construction C = 1421, L = 6348 -> final C = 1440, L = 6810, f = -0.96203, 1245 s
+          p12 seed  3: construction C = 1424, L = 6012 -> final C = 1455, L = 6772, f = -0.97529, 1398 s
+          p12 seed  5: construction C = 1417, L = 6004 -> final C = 1445, L = 6663, f = -0.96664, 1542 s
+          p12 seed  4: construction C = 1426, L = 6113 -> final C = 1456, L = 6808, f = -0.97611, 1575 s

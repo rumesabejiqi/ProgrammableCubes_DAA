@@ -15,11 +15,28 @@ All scoring uses **ESA's official simulator and evaluator, unmodified**.
 
 **MAPLE** (Macro-move Assembly with Path planning, Lookahead and Eviction) is the algorithm designed in
 this project. Instead of choosing single commands, it plans whole cube journeys with exact shortest paths.
-It comes in two versions, both kept with their own runs, submissions and figures:
+It comes in three versions, each kept with its own runs, submissions and figures:
 
 * **MAPLE (Phase 8)**: the version evaluated in Phase 8.
 * **MAPLE + inside-out fill order (Phase 11)**: the same algorithm, but each cube fills the *deepest* free
   cell it can reach first. One option, `depth_weight`; with it off, the algorithm is exactly the Phase 8 one.
+* **MAPLE + anti-sealing + endgame (Phase 12)**: Phase 11, plus a proved rule that never closes the last
+  way into an empty target cell, and an endgame that repairs the remaining holes with undoable transactions.
+  With both off, the algorithm is exactly the Phase 11 one.
+
+### Final best solution per problem
+
+The best solution found for each problem over all phases, re-checked in ESA's submission format with ESA's
+code only (C: correct cubes, L: commands; ESA fitness, lower is better):
+
+| Problem | Correct cubes | Commands | ESA fitness | Found by |
+|---|---:|---:|---:|---|
+| ISS | **148 / 148** | 526 | **−0.98856** | Phase 8 (MAPLE) |
+| JWST | **624 / 643** | 3,119 | **−0.94714** | Phase 12 (seed 6) |
+| Enterprise | **1,458 / 1,472** | 6,967 | **−0.97765** | Phase 12 (seed 1) |
+
+Submission files: `results/phase8/submissions/ISS.json`, `results/phase12/submissions/JWST.json` and
+`results/phase12/submissions/Enterprise.json`.
 
 ### Phase 8: MAPLE against the baselines
 
@@ -43,20 +60,35 @@ the same seeds; its runs are byte-identical to the stored Phase 8 runs (Enterpri
 
 ![JWST: Phase 8 vs Phase 11, layer by layer](results/phase11/figures/JWST_phase8_vs_phase11.png)
 
-### Best solutions
+### Phase 12: anti-sealing rule and endgame
+
+Measured on seeds not used for tuning, paired by seed (p: Mann–Whitney U with Holm correction). The Phase 11
+column is re-run on the same seeds; its runs are byte-identical to the stored Phase 11 runs.
+
+| Mean ESA fitness (lower is better) | MAPLE + inside-out (Phase 11) | **Phase 12** | Extra correct cubes per run | Test |
+|---|---:|---:|---:|---|
+| ISS (seeds 0–29) | −0.957 | **−0.981** | +3.2 | p < 0.001, A12 = 0.88, better in 25 of 30 |
+| JWST (seeds 8–19) | −0.876 | **−0.929** | **+27.5** | p < 0.001, A12 = 1.00, better in 12 of 12 |
+| Enterprise (seeds 0–2) | −0.903 | **−0.972** (seeds 0–6) | **+83** | 3 of 3 better; too few runs for a test (p = 0.10) |
+
+The endgame alone, added to Phase 11, already helps; the anti-sealing rule adds +6.2 cubes on JWST
+(p = 0.008) and +15 on Enterprise on top of it. Details, proofs and ablations:
+[docs/phase12_endgame.md](docs/phase12_endgame.md).
+
+### Best solution of each phase
 
 Re-checked in ESA's submission format with ESA's code only:
 
-| Problem | Phase 8: correct cubes, commands, fitness | Phase 11: correct cubes, commands, fitness | Bound for any perfect assembly | Best live leaderboard |
+| Problem | Phase 8: correct cubes, commands, fitness | Phase 11: correct cubes, commands, fitness | Phase 12: correct cubes, commands, fitness | Bound for any perfect assembly |
 |---|---:|---:|---:|---:|
-| ISS | **148 / 148**, 526, **−0.9886** | 148 / 148, 553, −0.9880 | −0.9948 | −0.991 |
-| JWST | 543 / 643, 2,295, −0.7891 | **597 / 643**, 2,707, **−0.8951** | −0.9949 | −0.982 |
-| Enterprise | 1,350 / 1,472, 5,545, −0.8846 | **1,375 / 1,472**, 5,828, **−0.9062** | −0.9968 | −0.986 |
+| ISS | **148 / 148**, 526, **−0.9886** | 148 / 148, 553, −0.9880 | 148 / 148, 544, −0.9882 | −0.9948 |
+| JWST | 543 / 643, 2,295, −0.7891 | 597 / 643, 2,707, −0.8951 | **624 / 643**, 3,119, **−0.9471** | −0.9949 |
+| Enterprise | 1,350 / 1,472, 5,545, −0.8846 | 1,375 / 1,472, 5,828, −0.9062 | **1,458 / 1,472**, 6,967, **−0.9776** | −0.9968 |
 
 These solutions were not submitted to the leaderboard. No optimality is claimed. Full statistics are in
 [docs/phase8_experimental_evaluation.md](docs/phase8_experimental_evaluation.md) and
-[docs/phase11_fill_order.md](docs/phase11_fill_order.md). Submission files: `results/phase8/submissions/`
-and `results/phase11/submissions/`.
+[docs/phase11_fill_order.md](docs/phase11_fill_order.md) and [docs/phase12_endgame.md](docs/phase12_endgame.md).
+Submission files: `results/phase8/submissions/`, `results/phase11/submissions/` and `results/phase12/submissions/`.
 
 ![ISS assembly by MAPLE](results/phase9/ISS_assembly.gif)
 
@@ -78,8 +110,15 @@ and colour by cube type or by status against the target.
 6. **Fill order (Phase 11).** Each target cell gets its depth inside the shape (BFS from the surface). Among
    the goals a cube can reach within 3 commands of its nearest one, it takes the deepest. Only the choice
    changes, so every proof above still holds. *(proved)*
+7. **Never close the last way in (Phase 12).** A cube can enter an empty cell h only through two
+   perpendicular directions a, b with h+a, h+b, h+a+b free (checked on all 48 ESA move patterns). Stage 1
+   rejects goals that would take this away from a neighbouring hole; stage 2 drops the rule. *(proved)*
+8. **Endgame (Phase 12).** Multi-cube transactions (EXCAVATE, MIGRATE, EVICT/DIG, UNPEEL) are kept only if
+   they add a correct cube and raise Φ; otherwise they are undone exactly. Φ never falls and the endgame
+   terminates. *(proved)*
 
-Worst case O(N⁴) in theory, about N^1.96 measured. Details and proofs:
+Worst case O(N⁴) in theory, about N^1.96 measured; the Phase 12 endgame adds O(H²·N·E + X·N²) for H holes
+left (pseudocode and analysis in [docs/phase12_endgame.md](docs/phase12_endgame.md) §3). Details and proofs:
 [docs/phase10_algorithm_analysis.md](docs/phase10_algorithm_analysis.md).
 
 ## Setup (Windows, PowerShell)
@@ -103,11 +142,12 @@ On Linux or macOS use `python3.12 -m venv .venv` and `.venv/bin/python` instead.
 .\.venv\Scripts\python.exe -m src.main smoke --problem ISS
 .\.venv\Scripts\python.exe -m src.main run --algorithm maple --problem ISS --seed 6
 .\.venv\Scripts\python.exe -m src.main run --algorithm maple_inside_out --problem JWST --seed 5
+.\.venv\Scripts\python.exe -m src.main run --algorithm phase12 --problem ISS --seed 9
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
 `run` prints C, L and ESA's fitness, and can save the solution with `--out solution.json`.
-Algorithms: `random_walk`, `greedy`, `maple` (Phase 8), `maple_inside_out` (Phase 11). Problems: `ISS`, `JWST`, `Enterprise`.
+Algorithms: `random_walk`, `greedy`, `maple` (Phase 8), `maple_inside_out` (Phase 11), `phase12` (Phase 12). Problems: `ISS`, `JWST`, `Enterprise`.
 
 ## Reproducing every result
 
@@ -123,6 +163,7 @@ Algorithms: `random_walk`, `greedy`, `maple` (Phase 8), `maple_inside_out` (Phas
 | 9 | Visualization | `python -m experiments.phase9_visualize --gif ISS JWST` | [phase9](docs/phase9_visualization.md) |
 | 10 | Algorithm analysis, presentation | (documents) | [phase10](docs/phase10_algorithm_analysis.md), [talk](docs/presentation.md), [slides](docs/Programmable_Cubes_presentation.pptx), [slides (shqip)](docs/Programmable_Cubes_prezantimi_shqip.pptx) |
 | 11 | Improved MAPLE: inside-out fill order | see [phase11](docs/phase11_fill_order.md) (about 2 hours) | [phase11](docs/phase11_fill_order.md) |
+| 12 | Anti-sealing rule and endgame | see [phase12](docs/phase12_endgame.md) (about 10 hours) | [phase12](docs/phase12_endgame.md), [kuptimi i detyrës (shqip)](docs/kuptimi_i_detyres.md) |
 
 `python` here means `.\.venv\Scripts\python.exe`. Phase 8 takes several hours in total on a 4-core laptop:
 
@@ -142,7 +183,7 @@ algorithms. All algorithms are deterministic for a given seed; run times depend 
 ```
 external/SpOC3/          ESA's official code and data (git submodule, GPL-3.0, not modified)
 src/core/                adapter to ESA's evaluator, chromosome format, legal moves, Tarjan, single-cube BFS planner
-src/algorithms/          random_walk.py, greedy.py, maple.py
+src/algorithms/          random_walk.py, greedy.py, maple.py, phase12.py
 src/optimization/        safe post-processing (remove wasted commands, cut at the best prefix)
 src/evaluation/          metrics: correct cubes, assignment lower bound
 src/visualization/       3D views, replay checked against ESA, GIF animation, HTML viewer
@@ -155,9 +196,23 @@ tests/                   unit tests; most check our code against ESA's
 
 ## Testing
 
-`pytest` runs 58 tests (5 of them for the Phase 11 option). Most compare our code with ESA's own functions: legal moves, connectivity
+`pytest` runs 74 tests (5 of them for the Phase 11 option, 16 for Phase 12). Most compare our code with ESA's own functions: legal moves, connectivity
 (Tarjan vs ESA's BFS), move patterns (bitmask vs ESA on 20,000 windows), cached vs fresh results, and
 replays vs ESA's final positions and fitness.
+
+## Limitations and future work
+
+* **No optimality is claimed.** The bound for a perfect assembly is −0.9948 / −0.9949 / −0.9968; the best
+  solutions are 0 / 19 / 14 cubes short of it on ISS / JWST / Enterprise.
+* The last holes on JWST and Enterprise sit in pockets that only open if many correct cubes move at once.
+  MAPLE and its endgame change one cube, or a few, at a time; a planner that moves groups of cubes together
+  is the natural next step.
+* Enterprise has few runs (each takes 20–45 minutes), so its gains are consistent but not statistically
+  confirmed. JWST seeds used for tuning are reported apart from the held-out seeds.
+* For ISS, the remaining gap is the number of commands: shortening paths after all cubes are placed is left
+  for future work.
+
+Details per phase: [Phase 10 §8](docs/phase10_algorithm_analysis.md), [Phase 12 §5.4](docs/phase12_endgame.md).
 
 ## Attribution and license
 

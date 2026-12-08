@@ -1,10 +1,10 @@
-# 10-minute presentation: slides and speaker notes
+# 12-minute presentation: slides and speaker notes
 
-Nine slides plus a live demo. The ready-made deck, with these notes as speaker notes, is
-[Programmable_Cubes_presentation.pptx](Programmable_Cubes_presentation.pptx) (a title slide plus the 9 slides).
+Eleven slides plus a live demo. The ready-made deck, with these notes as speaker notes, is
+[Programmable_Cubes_presentation.pptx](Programmable_Cubes_presentation.pptx) (a title slide plus the 11 slides).
 The same deck in Albanian, with Albanian speaker notes:
 [Programmable_Cubes_prezantimi_shqip.pptx](Programmable_Cubes_prezantimi_shqip.pptx). Each slide names the figure to show (all in `results/`) and what to say.
-Times add up to 10 minutes. Every number here comes from the phase documents.
+Times add up to about 12 minutes. Every number here comes from the phase documents.
 
 **Before the talk:** open `results/phase9/viewer_ISS.html` and `viewer_JWST.html` in two browser tabs.
 They need no internet and no Python. Optional backup:
@@ -95,7 +95,7 @@ If time allows, switch to `viewer_JWST.html`, colour mode "status": the orange c
 | Enterprise (3 seeds) | −0.004 | −0.133 | **−0.870** |
 
 > MAPLE beats greedy in every single run (Mann–Whitney p = 3·10⁻¹¹ on ISS). Best ISS solution: all 148 cubes,
-> −0.9886, only 0.0024 from the best leaderboard score. Run time grows about like N² in practice. These are the
+> −0.9886, only 0.006 from the best fitness any perfect assembly can reach. Run time grows about like N² in practice. These are the
 > Phase 8 numbers; the next slide shows the improvement.
 
 ---
@@ -118,15 +118,49 @@ If time allows, switch to `viewer_JWST.html`, colour mode "status": the orange c
 
 ---
 
-## Slide 9 – Limits and what we learned (0:30)
+## Slide 9 – Phase 12: never close the last way in (1:15)
 
-**Show:** `results/phase11/figures/JWST_result_layers.png`
+**Show:** layers z = 2–3 of `results/phase11/figures/JWST_result_layers.png` (top) and
+`results/phase12/figures/JWST_result_layers.png` (bottom).
 
-> No optimality guarantee. Even after Phase 11 we place at best 597 of 643 cubes on JWST. What is left is
-> mostly chains of misplaced cubes: each one holds the structure together, so none of them may move. Moving
-> whole chains, end first, would be the next step. Main lesson: proving a few structural facts about the
-> problem (Tarjan, exact BFS, Φ), and then looking closely at the results, gave the jumps from greedy to
-> MAPLE and from MAPLE to the inside-out order.
+| Mean fitness, seeds not used for tuning | Phase 11 | Phase 12 |
+|---|---:|---:|
+| ISS (30 seeds) | −0.957 | **−0.981** (+3.2 cubes per run, p < 0.001) |
+| JWST (12 held-out seeds) | −0.876 | **−0.929** (+27.5 cubes per run, 12 of 12 better) |
+| Enterprise (3 seeds) | −0.903 | **−0.972** (+83 cubes per run, 3 of 3 better; too few runs for a test) |
+
+> Why were the last cubes missing? We proved a small lemma about ESA's move rules: a cube can move into an empty
+> cell h only if, for two perpendicular sides a and b, the cells h+a, h+b and h+a+b are free. We checked it on all
+> 48 move patterns. After Phase 11, 32 of the 39 empty JWST cells had lost every such pair. Phase 12 first builds
+> with a rule that never takes the last pair away from an empty cell, then without it. Then an endgame tries moves
+> of several cubes at once, keeps one only if it adds a correct cube and improves the score, and otherwise undoes it
+> exactly. The score never gets worse and the process stops (proved). With the new rule off, the construction is
+> byte-identical to Phase 11. Details: [Phase 12](phase12_endgame.md).
+
+---
+
+## Slide 10 – Best solutions (0:30)
+
+| Problem | Correct cubes | Commands | ESA fitness | Found by |
+|---|---:|---:|---:|---|
+| ISS | 148 / 148 | 526 | −0.98856 | Phase 8 |
+| JWST | 624 / 643 | 3,119 | −0.94714 | Phase 12 |
+| Enterprise | 1,458 / 1,472 | 6,967 | −0.97765 | Phase 12 |
+
+> All re-checked in ESA's submission format with ESA's own code. JWST went from 543 to 597 to 624 cubes,
+> Enterprise from 1,350 to 1,375 to 1,458. Every phase is kept with its own code, runs and submissions.
+
+---
+
+## Slide 11 – Limits and what we learned (0:30)
+
+**Show:** `results/phase12/figures/JWST_result_layers.png`
+
+> No optimality guarantee. After Phase 12 we place at best 624 of 643 cubes on JWST and 1,458 of 1,472 on
+> Enterprise. The holes that are left sit in pockets that only open if many correct cubes move at once; our moves
+> change one cube or a few. Planning groups of cubes together would be the next step. Main lesson: proving a few
+> structural facts about the problem (Tarjan, exact BFS, Φ, the entry-pair lemma), and then looking closely at the
+> results, gave every jump: from greedy to MAPLE, to the inside-out order, and to the entry-pair rule.
 
 ---
 
@@ -134,12 +168,12 @@ If time allows, switch to `viewer_JWST.html`, colour mode "status": the orange c
 
 | Question | Short answer |
 |---|---|
-| Is MAPLE optimal? | No. It is a heuristic. We compare against a proved lower bound and the leaderboard. |
+| Is MAPLE optimal? | No. It is a heuristic. We compare against a proved lower bound. |
 | What is its complexity? | At most 3N macro-moves. Worst case O(N⁴) in theory; measured exponent about 1.96. |
 | Why not a genetic algorithm? | Each command depends on all earlier ones, so crossover makes later commands illegal. |
 | Why not A*? | No good admissible heuristic: the best one (assignment) costs O(N³) per node and is weak. |
 | How do you know the results are correct? | ESA's own evaluator scored every result; the best three were re-checked in a fresh process with ESA's code only. |
 | Did you change ESA's code? | No. It is an unmodified git submodule. |
-| Did you tune on the test data? | The Phase 11 setting was chosen on JWST seeds 0–3 only. All Phase 11 comparisons use other seeds (ISS was never used for tuning). |
+| Did you tune on the test data? | The Phase 11 setting was chosen on JWST seeds 0–3, the Phase 12 settings on JWST seeds 0–7. All comparisons use other seeds (ISS and Enterprise were never used for tuning). |
 | Why keep the old version? | To show the gain is real: with the option off the code gives byte-identical Phase 8 results, so both versions are compared under the same rules. |
 | Why is Enterprise limited to 900 s? | Time budget for 3 problems × 3 algorithms × several seeds; one uncut run reached 1,350 cubes in 863 s. |

@@ -1,0 +1,9 @@
+{
+ "problem": "ISS",
+ "experiment": "endgame",
+ "config": "p12",
+ "seed": 2,
+ "official_fitness": -0.9881669606114051,
+ "correct": 148,
+ "commands": 544
+}

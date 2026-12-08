@@ -46,15 +46,18 @@ def smoke(problem: str, seed: int) -> None:
 
 
 # Phase 11: MAPLE with the inside-out fill order (docs/phase11_fill_order.md). "maple" stays the Phase 8 version.
+# Phase 12 ("phase12"): Phase 11 + entry-pair anti-sealing + endgame transactions (docs/phase12_endgame.md).
 INSIDE_OUT = {"depth_weight": 10.0, "goal_slack": 3}
 
 
 def run(algorithm: str, problem: str, seed: int, time_limit: float | None, out: str | None) -> None:
     from src.algorithms.greedy import run_greedy
     from src.algorithms.maple import run_maple
+    from src.algorithms.phase12 import run_phase12
     from src.algorithms.random_walk import run_random_walk
 
-    fn = {"greedy": run_greedy, "random_walk": run_random_walk, "maple": run_maple, "maple_inside_out": run_maple}[algorithm]
+    fn = {"greedy": run_greedy, "random_walk": run_random_walk, "maple": run_maple, "maple_inside_out": run_maple,
+          "phase12": run_phase12}[algorithm]
     extra = INSIDE_OUT if algorithm == "maple_inside_out" else {}
     result = fn(OfficialEvaluator(problem), seed=seed, time_limit=time_limit, **extra)
     print(json.dumps(result.summary(), indent=2))
@@ -70,7 +73,7 @@ def main() -> None:
     p_smoke.add_argument("--problem", choices=PROBLEMS, default="ISS")
     p_smoke.add_argument("--seed", type=int, default=0)
     p_run = sub.add_parser("run", help="run one algorithm once and validate it with ESA's evaluator")
-    p_run.add_argument("--algorithm", choices=["random_walk", "greedy", "maple", "maple_inside_out"], required=True)
+    p_run.add_argument("--algorithm", choices=["random_walk", "greedy", "maple", "maple_inside_out", "phase12"], required=True)
     p_run.add_argument("--problem", choices=PROBLEMS, default="ISS")
     p_run.add_argument("--seed", type=int, default=0)
     p_run.add_argument("--time-limit", type=float, default=None, help="seconds")

@@ -1,0 +1,9 @@
+{
+ "problem": "JWST",
+ "experiment": "endgame",
+ "config": "p12",
+ "seed": 6,
+ "official_fitness": -0.9471443185185187,
+ "correct": 624,
+ "commands": 3119
+}

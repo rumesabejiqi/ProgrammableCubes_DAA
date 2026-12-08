@@ -1,0 +1,9 @@
+{
+ "problem": "Enterprise",
+ "experiment": "endgame",
+ "config": "p12",
+ "seed": 1,
+ "official_fitness": -0.9776453208137715,
+ "correct": 1458,
+ "commands": 6967
+}
