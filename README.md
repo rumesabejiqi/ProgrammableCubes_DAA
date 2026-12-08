@@ -38,6 +38,14 @@ code only (C: correct cubes, L: commands; ESA fitness, lower is better):
 Submission files: `results/phase8/submissions/ISS.json`, `results/phase12/submissions/JWST.json` and
 `results/phase12/submissions/Enterprise.json`.
 
+### Assembly animations of the best solutions
+
+Each animation replays the best solution command by command, checked against ESA's simulator before drawing.
+
+| ISS: 148 / 148 cubes, 526 commands (Phase 8) | JWST: 624 / 643 cubes, 3,119 commands (Phase 12) |
+|:---:|:---:|
+| ![ISS assembly](results/phase9/ISS_assembly.gif) | ![JWST assembly](results/phase12/figures/JWST_assembly.gif) |
+
 ### Phase 8: MAPLE against the baselines
 
 | Mean ESA fitness (lower is better) | Random walk | Greedy | **MAPLE** |
@@ -90,10 +98,8 @@ These solutions were not submitted to the leaderboard. No optimality is claimed.
 [docs/phase11_fill_order.md](docs/phase11_fill_order.md) and [docs/phase12_endgame.md](docs/phase12_endgame.md).
 Submission files: `results/phase8/submissions/`, `results/phase11/submissions/` and `results/phase12/submissions/`.
 
-![ISS assembly by MAPLE](results/phase9/ISS_assembly.gif)
-
 **Interactive 3D replay:** download and open [`results/phase9/viewer_ISS.html`](results/phase9/viewer_ISS.html)
-(also `viewer_JWST.html`, `viewer_Enterprise.html`; Phase 11 versions in `results/phase11/figures/`) in any browser. It works offline: play, step, rotate,
+(also `viewer_JWST.html`, `viewer_Enterprise.html`; Phase 11 and Phase 12 versions in `results/phase11/figures/` and `results/phase12/figures/`) in any browser. It works offline: play, step, rotate,
 and colour by cube type or by status against the target.
 
 ## How MAPLE works
